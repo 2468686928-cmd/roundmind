@@ -1,0 +1,4 @@
+-r requirements-analysis.txt
+pywebview==6.1
+pyinstaller==6.16.0
+awpy==3.1.1

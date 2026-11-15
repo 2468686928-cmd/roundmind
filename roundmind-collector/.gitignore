@@ -1,0 +1,17 @@
+.deps/
+.venv/
+.venv-desktop/
+build/
+dist/
+dist-diagnostic/
+dist-verified/
+dist-*/
+.env
+*.dem
+__pycache__/
+.pytest_cache/
+data/
+!data/
+data/*
+!data/validation/
+!data/validation/demo-validation.json
