@@ -1,0 +1,138 @@
+"""Convert a CS2 Inferno demo to the viewer's sampled replay format."""
+
+import argparse
+from bisect import bisect_right
+import gzip
+from itertools import groupby
+import json
+import math
+import os
+from pathlib import Path
+
+
+FIELDS = ["team_num", "is_alive", "X", "Y", "Z", "yaw", "pitch", "health", "duck_amount"]
+HUD_FIELDS = ["active_weapon_name", "active_weapon_ammo", "balance"]
+EVENTS = ["round_start", "round_freeze_end", "round_end", "player_death", "bomb_planted"]
+TICK_RATE = 64
+SAMPLE_STEP = 4
+
+
+def make_rounds(tables):
+    starts = sorted(
+        (int(row["tick"]), int(row["round"]))
+        for row in tables["round_start"]
+        if not row["is_warmup_period"] and float(row["round"]) >= 1
+    )
+    ends = [
+        row for row in tables["round_end"]
+        if not row["is_warmup_period"] and row["winner"] in ("T", "CT")
+    ]
+    rounds = []
+    for index, (start, number) in enumerate(starts):
+        next_start = starts[index + 1][0] if index + 1 < len(starts) else float("inf")
+        end = next((row for row in ends if row["round"] == number and start < row["tick"] <= next_start), None)
+        if end is None:
+            continue
+        freeze = next((
+            int(row["tick"]) for row in tables["round_freeze_end"]
+            if start <= row["tick"] < end["tick"] and not row["is_warmup_period"]
+        ), start)
+        rounds.append({
+            "number": number, "start": start, "live": freeze, "end": int(end["tick"]),
+            "winner": end["winner"], "frames": [], "kills": [],
+        })
+    return rounds
+
+
+def parse(input_path, name):
+    if os.name == "nt":
+        # Polars' Windows probe rejects the installed runtime's SSE3 feature name.
+        os.environ.setdefault("POLARS_SKIP_CPU_CHECK", "1")
+    from demoparser2 import DemoParser
+
+    parser = DemoParser(str(input_path))
+    header = parser.parse_header()
+    if header.get("map_name") != "de_inferno":
+        raise ValueError(f'当前查看器只支持 Inferno，此录像地图为 {header.get("map_name") or "未知"}')
+    tables = {
+        event: frame.to_dict("records")
+        for event, frame in parser.parse_events(EVENTS, other=["is_warmup_period"])
+    }
+    rounds = make_rounds(tables)
+    if not rounds:
+        raise ValueError("录像里没有可回放的完整回合")
+    boundaries = [round_data["start"] for round_data in rounds]
+    ticks = set()
+    for row in tables.get("bomb_planted", ()):
+        tick = int(row["tick"])
+        index = bisect_right(boundaries, tick) - 1
+        if index >= 0 and tick <= rounds[index]["end"] and not row["is_warmup_period"]:
+            rounds[index]["plant"] = tick
+    for row in tables["player_death"]:
+        tick = int(row["tick"])
+        index = bisect_right(boundaries, tick) - 1
+        if index < 0 or tick > rounds[index]["end"] or row["is_warmup_period"]:
+            continue
+        rounds[index]["kills"].append([tick, str(row["attacker_steamid"]), str(row["user_steamid"]), str(row["weapon"])])
+        ticks.add(tick)
+        if tick < rounds[index]["end"]:
+            ticks.add(tick + 1)
+    for round_data in rounds:
+        ticks.update(range(round_data["start"], round_data["end"] + 1, SAMPLE_STEP))
+        ticks.update((round_data["live"], round_data["end"]))
+        round_data["kills"].sort(key=lambda event: event[0])
+
+    data = parser.parse_ticks(FIELDS + HUD_FIELDS, ticks=sorted(ticks)).sort_values("tick", kind="stable")
+    columns = ["tick", "steamid", "name", *FIELDS, *HUD_FIELDS]
+    data = data.reindex(columns=columns)
+    players = []
+    slots = {}
+    index = 0
+    for tick, rows in groupby(data.itertuples(index=False, name=None), key=lambda row: row[0]):
+        while index + 1 < len(rounds) and tick >= rounds[index + 1]["start"]:
+            index += 1
+        if tick < rounds[index]["start"] or tick > rounds[index]["end"]:
+            continue
+        frame = {}
+        for _, steamid, player_name, team, alive, x, y, z, yaw, pitch, hp, duck, weapon, ammo, balance in rows:
+            if not steamid or team not in (2, 3):
+                continue
+            player_id = str(steamid)
+            if player_id not in slots:
+                slots[player_id] = len(players)
+                players.append({"id": player_id, "name": str(player_name)})
+            slot = slots[player_id]
+            active = bool(alive and hp > 0 and all(math.isfinite(value) for value in (x, y, z)))
+            pose = [
+                round(float(value), digits) if math.isfinite(value) else 0
+                for value, digits in zip((x, y, z, yaw, pitch), (2, 2, 2, 1, 1))
+            ] if active else [0, 0, 0, 0, 0]
+            crouch = round(min(1, max(0, float(duck))), 3) if active and duck is not None and math.isfinite(duck) else 0
+            frame[slot] = [
+                slot, int(team), int(hp) if active else 0, *pose, crouch,
+                weapon if active and isinstance(weapon, str) else "",
+                int(ammo) if active and ammo is not None and math.isfinite(ammo) and ammo >= 0 else None,
+                int(balance) if balance is not None and math.isfinite(balance) else None,
+            ]
+        if frame:
+            rounds[index]["frames"].append([int(tick), list(frame.values())])
+
+    rounds = [round_data for round_data in rounds if len(round_data["frames"]) >= 2]
+    if not rounds:
+        raise ValueError("未读取到有效的玩家轨迹")
+    return {
+        "version": 2, "map": "de_inferno", "patch": str(header.get("patch_version") or ""),
+        "name": name, "tickRate": TICK_RATE, "sampleStep": SAMPLE_STEP, "players": players, "rounds": rounds,
+    }
+
+
+if __name__ == "__main__":
+    arguments = argparse.ArgumentParser()
+    arguments.add_argument("input", type=Path)
+    arguments.add_argument("output", type=Path)
+    arguments.add_argument("--name")
+    args = arguments.parse_args()
+    replay = parse(args.input, args.name or args.input.stem)
+    with gzip.open(args.output, "wt", encoding="utf-8", compresslevel=3) as output:
+        json.dump(replay, output, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    print(f'{len(replay["rounds"])} rounds, {len(replay["players"])} players', flush=True)

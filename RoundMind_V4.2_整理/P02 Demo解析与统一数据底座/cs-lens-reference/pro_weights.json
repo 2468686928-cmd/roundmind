@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "ranking_year": 2025,
+  "checked_on": "2026-11-01",
+  "source": "https://www.hltv.org/news/43492/top-20-players-of-2025-final-list",
+  "method": "项目自定义：年度前3名2.0，4至10名1.5，11至20名1.2，其他1.0；同一选手多场样本分摊其总权重。不是HLTV官方加权公式，也不是2026实时排名。",
+  "players": [
+    "ZywOo", "donk", "ropz", "m0NESY", "sh1ro", "molodoy", "flameZ", "frozen", "KSCERATO", "Spinx",
+    "Twistzz", "mezii", "Senzu", "XANTARES", "YEKINDAR", "xertioN", "torzsi", "NiKo", "iM", "b1t"
+  ]
+}

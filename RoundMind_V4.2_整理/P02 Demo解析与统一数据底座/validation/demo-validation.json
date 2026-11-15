@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "demos": [
+    {
+      "sha256": "d38abdf7595cb5714a8a2dea42df9d07ea81cf16f64e39c2e7a65f314d01eb1a",
+      "map": "de_inferno",
+      "patch": "14141",
+      "rounds": 23,
+      "players": 10,
+      "replay_rounds": 23
+    },
+    {
+      "sha256": "84a1a4191302bdd2a3bbb5a727842093744b1fb1a228aeec630369e44b622cb2",
+      "map": "de_mirage",
+      "patch": "13984",
+      "rounds": 9,
+      "players": 10,
+      "replay_rounds": 9
+    }
+  ]
+}

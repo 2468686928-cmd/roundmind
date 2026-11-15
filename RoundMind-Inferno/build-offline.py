@@ -1,0 +1,83 @@
+import base64
+import json
+import re
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parent
+
+
+def source(name):
+    return (ROOT / name).read_text(encoding="utf-8")
+
+
+def main():
+    modules = [
+        (
+            "core",
+            source("vendor/three.core.min.js"),
+        ),
+        (
+            "three",
+            source("vendor/three.module.min.js"),
+        ),
+        (
+            "collision",
+            source("collision.mjs"),
+        ),
+        (
+            "official",
+            source("official-map.mjs"),
+        ),
+        (
+            "weapons",
+            source("weapons.mjs"),
+        ),
+        (
+            "replay",
+            source("replay.mjs"),
+        ),
+        (
+            "scene",
+            source("scene.mjs"),
+        ),
+    ]
+    serialized = json.dumps(dict(modules), ensure_ascii=False).replace("</", "<\\/")
+    pack = base64.b64encode((ROOT / "assets/de_inferno.mesh").read_bytes()).decode("ascii")
+    license_text = source("vendor/LICENSE")
+    bootstrap = f"""
+<script id="packed-map" type="application/octet-stream">{pack}</script>
+<script id="packed-spawns" type="application/json">{source('assets/spawns.json')}</script>
+<script type="module">
+const modules = {serialized};
+const url = (source) => URL.createObjectURL(new Blob([source], {{ type: 'text/javascript' }}));
+const core = url(modules.core);
+const three = url(modules.three.replaceAll('./three.core.min.js', core));
+const collision = url(modules.collision.replace('./vendor/three.module.min.js', three));
+const withImports = (source) => source.replace("from 'three'", "from '" + three + "'")
+    .replace('./collision.mjs', collision);
+const official = url(withImports(modules.official));
+const replay = url(withImports(modules.replay));
+const weapons = url(withImports(modules.weapons));
+const scene = url(withImports(modules.scene).replace('./official-map.mjs', official).replace('./replay.mjs', replay)
+    .replace('./weapons.mjs', weapons));
+import(scene).catch(error => {{
+  document.querySelector('#asset').textContent = '无法启动场景：' + error.message;
+}});
+</script>"""
+    html = source("index.html").replace(
+        '<link rel="stylesheet" href="style.css">',
+        f"<style>\n{source('style.css')}</style>",
+    )
+    html = re.sub(r'<script type="importmap">[^<]*</script>', "", html)
+    radar = base64.b64encode((ROOT / "assets/inferno-radar.png").read_bytes()).decode("ascii")
+    html = html.replace('src="assets/inferno-radar.png"', f'src="data:image/png;base64,{radar}"')
+    html = html.replace('<script type="module" src="scene.mjs"></script>', bootstrap)
+    (ROOT / "Inferno.html").write_text(
+        html.replace("</body>", f"<!-- Three.js license\n{license_text}\n-->\n</body>"),
+        encoding="utf-8",
+    )
+
+
+if __name__ == "__main__":
+    main()

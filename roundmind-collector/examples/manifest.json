@@ -1,0 +1,9 @@
+[
+  {
+    "source": "authorized_demo_archive",
+    "source_id": "sample-match-map-001",
+    "url": "https://downloads.example.org/approved-demo.dem",
+    "filename": "approved-demo.dem",
+    "metadata": {"map": "de_mirage", "license": "replace-with-real-permission-record"}
+  }
+]

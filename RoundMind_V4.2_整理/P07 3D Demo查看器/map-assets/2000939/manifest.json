@@ -1,0 +1,51 @@
+{
+  "artifacts": {
+    "geometry.zip": {
+      "bytes": 56674290,
+      "sha256": "cbe7f5357912da5d8911fd07e435297089c0449b288b82c91b1d61b584209283"
+    },
+    "images.zip": {
+      "bytes": 2876805,
+      "sha256": "bf02ff81cc76e1ed0feb21f4edd280f2d7a239c8410cc6d04eec64fa02c1b4e0"
+    },
+    "navs.zip": {
+      "bytes": 8432990,
+      "sha256": "fc21191ea916f7623264ead9358437f7d8bbe6cba16da447f026f92da5235e20"
+    }
+  },
+  "buildid": "26334290",
+  "client_version": "2000939",
+  "generated_at": "2026-10-31T06:58:55.111655+00:00",
+  "maps": [
+    "ar_baggage",
+    "ar_pool_day",
+    "ar_shoots",
+    "ar_shoots_night",
+    "cs_italy",
+    "cs_office",
+    "cs_shelter",
+    "de_ancient",
+    "de_ancient_night",
+    "de_anubis",
+    "de_boulder",
+    "de_cache",
+    "de_debris",
+    "de_dust2",
+    "de_eldorado",
+    "de_fachwerk",
+    "de_inferno",
+    "de_mirage",
+    "de_nuke",
+    "de_overpass",
+    "de_poseidon",
+    "de_train",
+    "de_vertigo",
+    "rush_001"
+  ],
+  "patch_version": "1.41.9.4",
+  "release_key": "2000939",
+  "server_version": "2000939",
+  "source_revision": "11191540",
+  "version_date": "Oct 30 2026",
+  "version_time": "13:55:25"
+}

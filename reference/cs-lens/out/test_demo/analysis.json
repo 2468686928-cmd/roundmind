@@ -1,0 +1,2930 @@
+{
+  "meta": {
+    "file": "test_demo.dem",
+    "map": "de_mirage",
+    "map_cn": "荒漠迷城",
+    "tick_rate": 64.0,
+    "rounds": 10,
+    "score": {
+      "A": 8,
+      "B": 2
+    },
+    "teams": {
+      "A": {
+        "name": "T方(开局)",
+        "start_side": "terrorist",
+        "score": 8
+      },
+      "B": {
+        "name": "CT方(开局)",
+        "start_side": "counter-terrorist",
+        "score": 2
+      }
+    },
+    "duration_s": 885.0,
+    "generated_from": "awpy 3.x + CS Lens"
+  },
+  "teams": {
+    "A": {
+      "name": "T方(开局)",
+      "score": 8,
+      "sides": {
+        "T": {
+          "rounds": 10,
+          "wins": 8,
+          "losses": 2,
+          "win_rate": 0.8
+        },
+        "CT": {
+          "rounds": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate": 0.0
+        }
+      },
+      "totals": {
+        "kills": 41,
+        "deaths": 28,
+        "kd": 1.46,
+        "adr": 83.3,
+        "opening_kills": 9,
+        "opening_deaths": 2,
+        "opening_win_rate": 0.82,
+        "first_kill_conversion": 0.89,
+        "trade_rate": 0.21
+      },
+      "buy": {
+        "pistol": {
+          "rounds": 1,
+          "wins": 1,
+          "win_rate": 1.0
+        },
+        "force": {
+          "rounds": 3,
+          "wins": 2,
+          "win_rate": 0.67
+        },
+        "full": {
+          "rounds": 6,
+          "wins": 5,
+          "win_rate": 0.83
+        }
+      },
+      "utility": {
+        "smokes": 30,
+        "flashes": 40,
+        "enemies_flashed": 16,
+        "team_flashed": 20,
+        "flash_eff": 0.4,
+        "util_damage": 376.0,
+        "util_per_round": 12.1
+      },
+      "positioning": {
+        "avg_nearest_teammate": 255.0,
+        "isolated_pct": 0.09,
+        "ct_stack_rate": 0.0,
+        "retake_distance": null,
+        "execute_spread": 1128.0,
+        "post_plant_loss_rate": 0.14,
+        "plants": 7
+      },
+      "man_advantage": {
+        "throws": 1,
+        "comebacks": 1,
+        "advantage_rounds": 8
+      },
+      "economy": {
+        "equip_avg": 19795.0,
+        "force_win_rate": 0.67,
+        "eco_win_rate": null
+      }
+    },
+    "B": {
+      "name": "CT方(开局)",
+      "score": 2,
+      "sides": {
+        "T": {
+          "rounds": 0,
+          "wins": 0,
+          "losses": 0,
+          "win_rate": 0.0
+        },
+        "CT": {
+          "rounds": 10,
+          "wins": 2,
+          "losses": 8,
+          "win_rate": 0.2
+        }
+      },
+      "totals": {
+        "kills": 23,
+        "deaths": 45,
+        "kd": 0.51,
+        "adr": 56.1,
+        "opening_kills": 1,
+        "opening_deaths": 8,
+        "opening_win_rate": 0.11,
+        "first_kill_conversion": 1.0,
+        "trade_rate": 0.09
+      },
+      "buy": {
+        "pistol": {
+          "rounds": 1,
+          "wins": 0,
+          "win_rate": 0.0
+        },
+        "eco": {
+          "rounds": 4,
+          "wins": 1,
+          "win_rate": 0.25
+        },
+        "full": {
+          "rounds": 2,
+          "wins": 0,
+          "win_rate": 0.0
+        },
+        "force": {
+          "rounds": 3,
+          "wins": 1,
+          "win_rate": 0.33
+        }
+      },
+      "utility": {
+        "smokes": 10,
+        "flashes": 8,
+        "enemies_flashed": 9,
+        "team_flashed": 2,
+        "flash_eff": 1.12,
+        "util_damage": 182.0,
+        "util_per_round": 2.8
+      },
+      "positioning": {
+        "avg_nearest_teammate": 460.0,
+        "isolated_pct": 0.2,
+        "ct_stack_rate": 0.2,
+        "retake_distance": 1839.0,
+        "execute_spread": null,
+        "post_plant_loss_rate": null,
+        "plants": 0
+      },
+      "man_advantage": {
+        "throws": 1,
+        "comebacks": 1,
+        "advantage_rounds": 2
+      },
+      "economy": {
+        "equip_avg": 10630.0,
+        "force_win_rate": 0.33,
+        "eco_win_rate": 0.25
+      }
+    }
+  },
+  "players": [
+    {
+      "steamid": 76561198265366770,
+      "name": "123",
+      "team": "A",
+      "team_name": "T方(开局)",
+      "role": "步枪手",
+      "stats": {
+        "rounds": 10,
+        "kills": 11,
+        "deaths": 5,
+        "assists": 1,
+        "kd": 2.2,
+        "kast": 90.0,
+        "adr": 113.9,
+        "hs_pct": 72.7,
+        "opening_kills": 1,
+        "opening_deaths": 1,
+        "opening_win_rate": 0.5,
+        "traded_deaths": 1,
+        "trade_rate": 0.2,
+        "clutches_won": 0,
+        "multikills": 4,
+        "flash_assists": 0
+      },
+      "sides": {
+        "T": {
+          "rounds": 10,
+          "kills": 12,
+          "deaths": 5,
+          "adr": 174.0,
+          "kd": 2.4
+        },
+        "CT": {
+          "rounds": 0,
+          "kills": 0,
+          "deaths": 0,
+          "adr": 0.0,
+          "kd": 0.0
+        }
+      },
+      "aim": {
+        "shots": 241,
+        "hits": 36,
+        "accuracy": 0.149,
+        "hs_pct": 72.7,
+        "crosshair_error_deg": 2.7,
+        "flick_deg": 1.8,
+        "ttk_s": 0.109,
+        "shots_per_kill": 21.9,
+        "by_class": {
+          "rifle": {
+            "shots": 217,
+            "accuracy": 0.152
+          },
+          "sniper": {
+            "shots": 0,
+            "accuracy": null
+          },
+          "pistol": {
+            "shots": 24,
+            "accuracy": 0.125
+          }
+        }
+      },
+      "utility": {
+        "smokes": 7,
+        "flashes": 15,
+        "hes": 2,
+        "mollies": 6,
+        "enemies_flashed": 3,
+        "team_flashed": 9,
+        "self_flashed": 6,
+        "flash_eff": 0.2,
+        "team_flash_rate": 0.6,
+        "flash_duration": 32.1,
+        "util_damage": 80.0,
+        "util_dmg_per_round": 8.0,
+        "died_with_util": 1,
+        "late_utility": 0
+      },
+      "positioning": {
+        "avg_nearest_teammate": 346.0,
+        "isolated_pct": 0.18,
+        "avg_centroid_dist": 341.0,
+        "zone_distribution": {
+          "T出生点": 0.3,
+          "中路/其他": 0.51,
+          "A包点": 0.11,
+          "B包点": 0.08
+        },
+        "death_isolation_pct": 0.0,
+        "deaths": 5
+      },
+      "economy": {
+        "equip_avg": 3820.0,
+        "money_start_avg": 2845.0,
+        "money_left_at_death": 4812.0
+      },
+      "findings": [
+        {
+          "scope": "player:123",
+          "player": "123",
+          "team": "A",
+          "category": "枪法",
+          "severity": 3,
+          "title": "123 的子弹命中率仅 15%",
+          "detail": "大量子弹落空，可能是压枪/急停不过关，或远距离强行对枪。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 3,
+              "text": "第 3 回合"
+            },
+            {
+              "round": 4,
+              "text": "第 4 回合"
+            }
+          ],
+          "advice": "减少无意义的超远距离扫射，先保证 15 米内急停第一枪。",
+          "drill": "创意工坊压枪图 + 急停图各 10 分钟，命中率低于 70% 不进入下一组。",
+          "pro_ref": "aim"
+        },
+        {
+          "scope": "player:123",
+          "player": "123",
+          "team": "A",
+          "category": "道具",
+          "severity": 3,
+          "title": "123 每颗闪光只闪到 0.2 个敌人",
+          "detail": "闪光要么丢晚、要么没和队友同步，甚至闪到队友。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 3,
+              "text": "第 3 回合"
+            },
+            {
+              "round": 4,
+              "text": "第 4 回合"
+            }
+          ],
+          "advice": "闪光出手前报点，确保队友知道“要出了”；反闪优先于干拉。",
+          "drill": "双人闪身练习：队友数 3 后拉出，闪光在 2.2 秒内爆开。",
+          "pro_ref": "flash"
+        },
+        {
+          "scope": "player:123",
+          "player": "123",
+          "team": "A",
+          "category": "道具",
+          "severity": 4,
+          "title": "123 有 9 次闪到队友",
+          "detail": "团队闪光配合失误，直接送掉队友的对枪窗口。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 3,
+              "text": "第 3 回合"
+            },
+            {
+              "round": 4,
+              "text": "第 4 回合"
+            }
+          ],
+          "advice": "建立“谁先出、谁丢闪”的固定口令，丢闪后必须报“闪了”。",
+          "drill": "5 人跑图：只允许辅助位丢闪，突破手听到“闪”后 0.5 秒内拉出。",
+          "pro_ref": "flash"
+        }
+      ]
+    },
+    {
+      "steamid": 76561198118803912,
+      "name": "Голова, глаза",
+      "team": "A",
+      "team_name": "T方(开局)",
+      "role": "步枪手",
+      "stats": {
+        "rounds": 10,
+        "kills": 5,
+        "deaths": 8,
+        "assists": 2,
+        "kd": 0.62,
+        "kast": 70.0,
+        "adr": 56.6,
+        "hs_pct": 80.0,
+        "opening_kills": 0,
+        "opening_deaths": 1,
+        "opening_win_rate": 0.0,
+        "traded_deaths": 1,
+        "trade_rate": 0.12,
+        "clutches_won": 0,
+        "multikills": 1,
+        "flash_assists": 0
+      },
+      "sides": {
+        "T": {
+          "rounds": 10,
+          "kills": 6,
+          "deaths": 8,
+          "adr": 74.7,
+          "kd": 0.75
+        },
+        "CT": {
+          "rounds": 0,
+          "kills": 0,
+          "deaths": 0,
+          "adr": 0.0,
+          "kd": 0.0
+        }
+      },
+      "aim": {
+        "shots": 159,
+        "hits": 14,
+        "accuracy": 0.088,
+        "hs_pct": 80.0,
+        "crosshair_error_deg": 2.4,
+        "flick_deg": 1.1,
+        "ttk_s": 0.0,
+        "shots_per_kill": 31.8,
+        "by_class": {
+          "rifle": {
+            "shots": 121,
+            "accuracy": 0.074
+          },
+          "sniper": {
+            "shots": 1,
+            "accuracy": 0.0
+          },
+          "pistol": {
+            "shots": 37,
+            "accuracy": 0.135
+          }
+        }
+      },
+      "utility": {
+        "smokes": 4,
+        "flashes": 4,
+        "hes": 6,
+        "mollies": 5,
+        "enemies_flashed": 4,
+        "team_flashed": 1,
+        "self_flashed": 1,
+        "flash_eff": 1.0,
+        "team_flash_rate": 0.25,
+        "flash_duration": 13.4,
+        "util_damage": 60.0,
+        "util_dmg_per_round": 6.0,
+        "died_with_util": 0,
+        "late_utility": 0
+      },
+      "positioning": {
+        "avg_nearest_teammate": 193.0,
+        "isolated_pct": 0.04,
+        "avg_centroid_dist": 337.0,
+        "zone_distribution": {
+          "T出生点": 0.35,
+          "中路/其他": 0.47,
+          "A包点": 0.13,
+          "B包点": 0.05
+        },
+        "death_isolation_pct": 0.0,
+        "deaths": 8
+      },
+      "economy": {
+        "equip_avg": 3100.0,
+        "money_start_avg": 1760.0,
+        "money_left_at_death": 2400.0
+      },
+      "findings": [
+        {
+          "scope": "player:Голова, глаза",
+          "player": "Голова, глаза",
+          "team": "A",
+          "category": "枪法",
+          "severity": 3,
+          "title": "Голова, глаза 的输出偏低（ADR 56.6）",
+          "detail": "伤害转化不足，常见于开枪时机晚、只打残血或站位离交火点太远。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 7,
+              "text": "第 7 回合"
+            },
+            {
+              "round": 8,
+              "text": "第 8 回合"
+            }
+          ],
+          "advice": "优先复盘自己每回合第一次开枪前的 3 秒：是否在队友交火时仍处于无用角度。",
+          "drill": "死斗 15 分钟只练“先手预瞄 + 第一枪”，每局记录自己的首杀/首死。",
+          "pro_ref": "aim"
+        },
+        {
+          "scope": "player:Голова, глаза",
+          "player": "Голова, глаза",
+          "team": "A",
+          "category": "枪法",
+          "severity": 3,
+          "title": "Голова, глаза 的子弹命中率仅 9%",
+          "detail": "大量子弹落空，可能是压枪/急停不过关，或远距离强行对枪。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 7,
+              "text": "第 7 回合"
+            },
+            {
+              "round": 8,
+              "text": "第 8 回合"
+            }
+          ],
+          "advice": "减少无意义的超远距离扫射，先保证 15 米内急停第一枪。",
+          "drill": "创意工坊压枪图 + 急停图各 10 分钟，命中率低于 70% 不进入下一组。",
+          "pro_ref": "aim"
+        },
+        {
+          "scope": "player:Голова, глаза",
+          "player": "Голова, глаза",
+          "team": "A",
+          "category": "配合",
+          "severity": 3,
+          "title": "Голова, глаза 的死亡补枪率仅 12%",
+          "detail": "死亡后队友没能换掉击杀者，单走或被抓时尤其明显。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 7,
+              "text": "第 7 回合"
+            },
+            {
+              "round": 8,
+              "text": "第 8 回合"
+            }
+          ],
+          "advice": "每次推进保持一名队友在 1 秒补枪距离内，不要独自探点。",
+          "drill": "双人架点练习：一人peek、一人补枪，统计 10 次中能换掉几次。",
+          "pro_ref": "trade"
+        }
+      ]
+    },
+    {
+      "steamid": 76561198244754626,
+      "name": "NIGHTSOUL",
+      "team": "A",
+      "team_name": "T方(开局)",
+      "role": "突破手",
+      "stats": {
+        "rounds": 10,
+        "kills": 10,
+        "deaths": 6,
+        "assists": 1,
+        "kd": 1.67,
+        "kast": 80.0,
+        "adr": 94.2,
+        "hs_pct": 60.0,
+        "opening_kills": 5,
+        "opening_deaths": 0,
+        "opening_win_rate": 1.0,
+        "traded_deaths": 0,
+        "trade_rate": 0.0,
+        "clutches_won": 0,
+        "multikills": 2,
+        "flash_assists": 0
+      },
+      "sides": {
+        "T": {
+          "rounds": 10,
+          "kills": 11,
+          "deaths": 6,
+          "adr": 132.3,
+          "kd": 1.83
+        },
+        "CT": {
+          "rounds": 0,
+          "kills": 0,
+          "deaths": 0,
+          "adr": 0.0,
+          "kd": 0.0
+        }
+      },
+      "aim": {
+        "shots": 174,
+        "hits": 22,
+        "accuracy": 0.126,
+        "hs_pct": 60.0,
+        "crosshair_error_deg": 5.7,
+        "flick_deg": 1.9,
+        "ttk_s": 0.453,
+        "shots_per_kill": 17.4,
+        "by_class": {
+          "rifle": {
+            "shots": 149,
+            "accuracy": 0.114
+          },
+          "sniper": {
+            "shots": 0,
+            "accuracy": null
+          },
+          "pistol": {
+            "shots": 6,
+            "accuracy": 0.0
+          }
+        }
+      },
+      "utility": {
+        "smokes": 6,
+        "flashes": 7,
+        "hes": 6,
+        "mollies": 8,
+        "enemies_flashed": 2,
+        "team_flashed": 2,
+        "self_flashed": 2,
+        "flash_eff": 0.29,
+        "team_flash_rate": 0.29,
+        "flash_duration": 13.0,
+        "util_damage": 117.0,
+        "util_dmg_per_round": 11.7,
+        "died_with_util": 0,
+        "late_utility": 2
+      },
+      "positioning": {
+        "avg_nearest_teammate": 213.0,
+        "isolated_pct": 0.02,
+        "avg_centroid_dist": 448.0,
+        "zone_distribution": {
+          "T出生点": 0.31,
+          "中路/其他": 0.44,
+          "A包点": 0.14,
+          "B包点": 0.11
+        },
+        "death_isolation_pct": 0.17,
+        "deaths": 6
+      },
+      "economy": {
+        "equip_avg": 3795.0,
+        "money_start_avg": 1730.0,
+        "money_left_at_death": 2312.0
+      },
+      "findings": [
+        {
+          "scope": "player:NIGHTSOUL",
+          "player": "NIGHTSOUL",
+          "team": "A",
+          "category": "枪法",
+          "severity": 3,
+          "title": "NIGHTSOUL 的子弹命中率仅 13%",
+          "detail": "大量子弹落空，可能是压枪/急停不过关，或远距离强行对枪。",
+          "evidence": [
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 3,
+              "text": "第 3 回合"
+            },
+            {
+              "round": 4,
+              "text": "第 4 回合"
+            }
+          ],
+          "advice": "减少无意义的超远距离扫射，先保证 15 米内急停第一枪。",
+          "drill": "创意工坊压枪图 + 急停图各 10 分钟，命中率低于 70% 不进入下一组。",
+          "pro_ref": "aim"
+        }
+      ]
+    },
+    {
+      "steamid": 76561197964020430,
+      "name": "Подсосник blick'a",
+      "team": "A",
+      "team_name": "T方(开局)",
+      "role": "狙击手",
+      "stats": {
+        "rounds": 10,
+        "kills": 11,
+        "deaths": 6,
+        "assists": 4,
+        "kd": 1.83,
+        "kast": 90.0,
+        "adr": 120.7,
+        "hs_pct": 36.4,
+        "opening_kills": 2,
+        "opening_deaths": 0,
+        "opening_win_rate": 1.0,
+        "traded_deaths": 3,
+        "trade_rate": 0.5,
+        "clutches_won": 0,
+        "multikills": 4,
+        "flash_assists": 0
+      },
+      "sides": {
+        "T": {
+          "rounds": 10,
+          "kills": 12,
+          "deaths": 6,
+          "adr": 187.5,
+          "kd": 2.0
+        },
+        "CT": {
+          "rounds": 0,
+          "kills": 0,
+          "deaths": 0,
+          "adr": 0.0,
+          "kd": 0.0
+        }
+      },
+      "aim": {
+        "shots": 76,
+        "hits": 29,
+        "accuracy": 0.382,
+        "hs_pct": 36.4,
+        "crosshair_error_deg": 1.5,
+        "flick_deg": 1.9,
+        "ttk_s": 0.188,
+        "shots_per_kill": 6.9,
+        "by_class": {
+          "rifle": {
+            "shots": 14,
+            "accuracy": 0.357
+          },
+          "sniper": {
+            "shots": 13,
+            "accuracy": 0.462
+          },
+          "pistol": {
+            "shots": 3,
+            "accuracy": 0.333
+          }
+        }
+      },
+      "utility": {
+        "smokes": 8,
+        "flashes": 5,
+        "hes": 4,
+        "mollies": 2,
+        "enemies_flashed": 2,
+        "team_flashed": 3,
+        "self_flashed": 1,
+        "flash_eff": 0.4,
+        "team_flash_rate": 0.6,
+        "flash_duration": 12.0,
+        "util_damage": 119.0,
+        "util_dmg_per_round": 11.9,
+        "died_with_util": 0,
+        "late_utility": 0
+      },
+      "positioning": {
+        "avg_nearest_teammate": 266.0,
+        "isolated_pct": 0.1,
+        "avg_centroid_dist": 497.0,
+        "zone_distribution": {
+          "T出生点": 0.34,
+          "中路/其他": 0.31,
+          "A包点": 0.24,
+          "B包点": 0.12
+        },
+        "death_isolation_pct": 0.17,
+        "deaths": 6
+      },
+      "economy": {
+        "equip_avg": 4055.0,
+        "money_start_avg": 2805.0,
+        "money_left_at_death": 3920.0
+      },
+      "findings": [
+        {
+          "scope": "player:Подсосник blick'a",
+          "player": "Подсосник blick'a",
+          "team": "A",
+          "category": "道具",
+          "severity": 4,
+          "title": "Подсосник blick'a 有 3 次闪到队友",
+          "detail": "团队闪光配合失误，直接送掉队友的对枪窗口。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 3,
+              "text": "第 3 回合"
+            }
+          ],
+          "advice": "建立“谁先出、谁丢闪”的固定口令，丢闪后必须报“闪了”。",
+          "drill": "5 人跑图：只允许辅助位丢闪，突破手听到“闪”后 0.5 秒内拉出。",
+          "pro_ref": "flash"
+        },
+        {
+          "scope": "player:Подсосник blick'a",
+          "player": "Подсосник blick'a",
+          "team": "A",
+          "category": "经济",
+          "severity": 2,
+          "title": "Подсосник blick'a 死亡时平均还剩 $3920",
+          "detail": "有钱没花，可能是保枪过度或没参与团队买枪。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 3,
+              "text": "第 3 回合"
+            }
+          ],
+          "advice": "和队伍统一 buy 口令；确定要打就花到能打，确定要保就彻底保。",
+          "drill": "复盘每回合购买：标出“该花没花”和“不该花乱花”各 3 次。",
+          "pro_ref": "economy"
+        }
+      ]
+    },
+    {
+      "steamid": 76561198202353993,
+      "name": "IMI Negev",
+      "team": "A",
+      "team_name": "T方(开局)",
+      "role": "步枪手",
+      "stats": {
+        "rounds": 10,
+        "kills": 4,
+        "deaths": 3,
+        "assists": 0,
+        "kd": 1.33,
+        "kast": 80.0,
+        "adr": 31.3,
+        "hs_pct": 100.0,
+        "opening_kills": 0,
+        "opening_deaths": 0,
+        "opening_win_rate": 0.0,
+        "traded_deaths": 1,
+        "trade_rate": 0.33,
+        "clutches_won": 0,
+        "multikills": 1,
+        "flash_assists": 0
+      },
+      "sides": {
+        "T": {
+          "rounds": 10,
+          "kills": 5,
+          "deaths": 3,
+          "adr": 82.5,
+          "kd": 1.67
+        },
+        "CT": {
+          "rounds": 0,
+          "kills": 0,
+          "deaths": 0,
+          "adr": 0.0,
+          "kd": 0.0
+        }
+      },
+      "aim": {
+        "shots": 143,
+        "hits": 7,
+        "accuracy": 0.049,
+        "hs_pct": 100.0,
+        "crosshair_error_deg": 1.6,
+        "flick_deg": 5.5,
+        "ttk_s": 0.258,
+        "shots_per_kill": 35.8,
+        "by_class": {
+          "rifle": {
+            "shots": 61,
+            "accuracy": 0.033
+          },
+          "sniper": {
+            "shots": 19,
+            "accuracy": 0.105
+          },
+          "pistol": {
+            "shots": 14,
+            "accuracy": 0.214
+          }
+        }
+      },
+      "utility": {
+        "smokes": 5,
+        "flashes": 9,
+        "hes": 6,
+        "mollies": 6,
+        "enemies_flashed": 5,
+        "team_flashed": 5,
+        "self_flashed": 1,
+        "flash_eff": 0.56,
+        "team_flash_rate": 0.56,
+        "flash_duration": 18.1,
+        "util_damage": 0.0,
+        "util_dmg_per_round": 0.0,
+        "died_with_util": 2,
+        "late_utility": 1
+      },
+      "positioning": {
+        "avg_nearest_teammate": 349.0,
+        "isolated_pct": 0.08,
+        "avg_centroid_dist": 483.0,
+        "zone_distribution": {
+          "T出生点": 0.3,
+          "中路/其他": 0.46,
+          "A包点": 0.12,
+          "B包点": 0.1,
+          "CT出生点": 0.02
+        },
+        "death_isolation_pct": 0.0,
+        "deaths": 3
+      },
+      "economy": {
+        "equip_avg": 3915.0,
+        "money_start_avg": 2335.0,
+        "money_left_at_death": 2650.0
+      },
+      "findings": [
+        {
+          "scope": "player:IMI Negev",
+          "player": "IMI Negev",
+          "team": "A",
+          "category": "枪法",
+          "severity": 3,
+          "title": "IMI Negev 的输出偏低（ADR 31.3）",
+          "detail": "伤害转化不足，常见于开枪时机晚、只打残血或站位离交火点太远。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 3,
+              "text": "第 3 回合"
+            },
+            {
+              "round": 9,
+              "text": "第 9 回合"
+            }
+          ],
+          "advice": "优先复盘自己每回合第一次开枪前的 3 秒：是否在队友交火时仍处于无用角度。",
+          "drill": "死斗 15 分钟只练“先手预瞄 + 第一枪”，每局记录自己的首杀/首死。",
+          "pro_ref": "aim"
+        },
+        {
+          "scope": "player:IMI Negev",
+          "player": "IMI Negev",
+          "team": "A",
+          "category": "枪法",
+          "severity": 3,
+          "title": "IMI Negev 的子弹命中率仅 5%",
+          "detail": "大量子弹落空，可能是压枪/急停不过关，或远距离强行对枪。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 3,
+              "text": "第 3 回合"
+            },
+            {
+              "round": 9,
+              "text": "第 9 回合"
+            }
+          ],
+          "advice": "减少无意义的超远距离扫射，先保证 15 米内急停第一枪。",
+          "drill": "创意工坊压枪图 + 急停图各 10 分钟，命中率低于 70% 不进入下一组。",
+          "pro_ref": "aim"
+        },
+        {
+          "scope": "player:IMI Negev",
+          "player": "IMI Negev",
+          "team": "A",
+          "category": "道具",
+          "severity": 3,
+          "title": "IMI Negev 的道具伤害仅 0.0/回合",
+          "detail": "道具更多是“丢了”，没有形成实际伤害或逼迫走位。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 3,
+              "text": "第 3 回合"
+            },
+            {
+              "round": 9,
+              "text": "第 9 回合"
+            }
+          ],
+          "advice": "每次丢雷前先确认敌人可能站位，燃烧瓶用来清点而不是封路。",
+          "drill": "跑图记 3 个常用燃烧瓶落点，每局至少完成 2 次有效清点。",
+          "pro_ref": "utility"
+        },
+        {
+          "scope": "player:IMI Negev",
+          "player": "IMI Negev",
+          "team": "A",
+          "category": "道具",
+          "severity": 3,
+          "title": "IMI Negev 每颗闪光只闪到 0.56 个敌人",
+          "detail": "闪光要么丢晚、要么没和队友同步，甚至闪到队友。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 3,
+              "text": "第 3 回合"
+            },
+            {
+              "round": 9,
+              "text": "第 9 回合"
+            }
+          ],
+          "advice": "闪光出手前报点，确保队友知道“要出了”；反闪优先于干拉。",
+          "drill": "双人闪身练习：队友数 3 后拉出，闪光在 2.2 秒内爆开。",
+          "pro_ref": "flash"
+        },
+        {
+          "scope": "player:IMI Negev",
+          "player": "IMI Negev",
+          "team": "A",
+          "category": "道具",
+          "severity": 4,
+          "title": "IMI Negev 有 5 次闪到队友",
+          "detail": "团队闪光配合失误，直接送掉队友的对枪窗口。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 3,
+              "text": "第 3 回合"
+            },
+            {
+              "round": 9,
+              "text": "第 9 回合"
+            }
+          ],
+          "advice": "建立“谁先出、谁丢闪”的固定口令，丢闪后必须报“闪了”。",
+          "drill": "5 人跑图：只允许辅助位丢闪，突破手听到“闪”后 0.5 秒内拉出。",
+          "pro_ref": "flash"
+        }
+      ]
+    },
+    {
+      "steamid": 76561198324843075,
+      "name": "Trahun <3 V",
+      "team": "B",
+      "team_name": "CT方(开局)",
+      "role": "步枪手",
+      "stats": {
+        "rounds": 10,
+        "kills": 2,
+        "deaths": 10,
+        "assists": 3,
+        "kd": 0.2,
+        "kast": 60.0,
+        "adr": 42.5,
+        "hs_pct": 100.0,
+        "opening_kills": 0,
+        "opening_deaths": 3,
+        "opening_win_rate": 0.0,
+        "traded_deaths": 2,
+        "trade_rate": 0.2,
+        "clutches_won": 0,
+        "multikills": 0,
+        "flash_assists": 0
+      },
+      "sides": {
+        "T": {
+          "rounds": 0,
+          "kills": 0,
+          "deaths": 0,
+          "adr": 0.0,
+          "kd": 0.0
+        },
+        "CT": {
+          "rounds": 10,
+          "kills": 3,
+          "deaths": 10,
+          "adr": 51.6,
+          "kd": 0.3
+        }
+      },
+      "aim": {
+        "shots": 64,
+        "hits": 13,
+        "accuracy": 0.203,
+        "hs_pct": 100.0,
+        "crosshair_error_deg": 2.0,
+        "flick_deg": 5.3,
+        "ttk_s": 0.328,
+        "shots_per_kill": 32.0,
+        "by_class": {
+          "rifle": {
+            "shots": 11,
+            "accuracy": 0.364
+          },
+          "sniper": {
+            "shots": 2,
+            "accuracy": 0.0
+          },
+          "pistol": {
+            "shots": 30,
+            "accuracy": 0.3
+          }
+        }
+      },
+      "utility": {
+        "smokes": 1,
+        "flashes": 0,
+        "hes": 1,
+        "mollies": 0,
+        "enemies_flashed": 0,
+        "team_flashed": 0,
+        "self_flashed": 0,
+        "flash_eff": 0.0,
+        "team_flash_rate": 0.0,
+        "flash_duration": 0.0,
+        "util_damage": 52.0,
+        "util_dmg_per_round": 5.2,
+        "died_with_util": 1,
+        "late_utility": 0
+      },
+      "positioning": {
+        "avg_nearest_teammate": 181.0,
+        "isolated_pct": 0.17,
+        "avg_centroid_dist": 286.0,
+        "zone_distribution": {
+          "CT出生点": 0.48,
+          "中路/其他": 0.21,
+          "B包点": 0.22,
+          "A包点": 0.08
+        },
+        "death_isolation_pct": 0.3,
+        "deaths": 10
+      },
+      "economy": {
+        "equip_avg": 2425.0,
+        "money_start_avg": 1130.0,
+        "money_left_at_death": 1011.0
+      },
+      "findings": [
+        {
+          "scope": "player:Trahun <3 V",
+          "player": "Trahun <3 V",
+          "team": "B",
+          "category": "枪法",
+          "severity": 3,
+          "title": "Trahun <3 V 的输出偏低（ADR 42.5）",
+          "detail": "伤害转化不足，常见于开枪时机晚、只打残血或站位离交火点太远。",
+          "evidence": [
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 7,
+              "text": "第 7 回合"
+            },
+            {
+              "round": 10,
+              "text": "第 10 回合"
+            }
+          ],
+          "advice": "优先复盘自己每回合第一次开枪前的 3 秒：是否在队友交火时仍处于无用角度。",
+          "drill": "死斗 15 分钟只练“先手预瞄 + 第一枪”，每局记录自己的首杀/首死。",
+          "pro_ref": "aim"
+        },
+        {
+          "scope": "player:Trahun <3 V",
+          "player": "Trahun <3 V",
+          "team": "B",
+          "category": "配合",
+          "severity": 3,
+          "title": "Trahun <3 V 的 KAST 只有 60.0%",
+          "detail": "有较多回合既没击杀、助攻，也没被补枪或存活，说明参与度低或脱节。",
+          "evidence": [
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 7,
+              "text": "第 7 回合"
+            },
+            {
+              "round": 10,
+              "text": "第 10 回合"
+            }
+          ],
+          "advice": "跟紧队内第一交火点，确保自己处于“能补枪/能被补”的距离。",
+          "drill": "5 人跑图：固定两人一组，练习同进同退与 3 秒内补枪。",
+          "pro_ref": "trade"
+        },
+        {
+          "scope": "player:Trahun <3 V",
+          "player": "Trahun <3 V",
+          "team": "B",
+          "category": "配合",
+          "severity": 3,
+          "title": "Trahun <3 V 的死亡补枪率仅 20%",
+          "detail": "死亡后队友没能换掉击杀者，单走或被抓时尤其明显。",
+          "evidence": [
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 7,
+              "text": "第 7 回合"
+            },
+            {
+              "round": 10,
+              "text": "第 10 回合"
+            }
+          ],
+          "advice": "每次推进保持一名队友在 1 秒补枪距离内，不要独自探点。",
+          "drill": "双人架点练习：一人peek、一人补枪，统计 10 次中能换掉几次。",
+          "pro_ref": "trade"
+        }
+      ]
+    },
+    {
+      "steamid": 76561198194694750,
+      "name": "Dog",
+      "team": "B",
+      "team_name": "CT方(开局)",
+      "role": "步枪手",
+      "stats": {
+        "rounds": 10,
+        "kills": 6,
+        "deaths": 8,
+        "assists": 2,
+        "kd": 0.75,
+        "kast": 40.0,
+        "adr": 74.1,
+        "hs_pct": 16.7,
+        "opening_kills": 0,
+        "opening_deaths": 2,
+        "opening_win_rate": 0.0,
+        "traded_deaths": 0,
+        "trade_rate": 0.0,
+        "clutches_won": 1,
+        "multikills": 2,
+        "flash_assists": 0
+      },
+      "sides": {
+        "T": {
+          "rounds": 0,
+          "kills": 0,
+          "deaths": 0,
+          "adr": 0.0,
+          "kd": 0.0
+        },
+        "CT": {
+          "rounds": 10,
+          "kills": 7,
+          "deaths": 8,
+          "adr": 88.2,
+          "kd": 0.88
+        }
+      },
+      "aim": {
+        "shots": 152,
+        "hits": 33,
+        "accuracy": 0.217,
+        "hs_pct": 16.7,
+        "crosshair_error_deg": 4.4,
+        "flick_deg": 1.6,
+        "ttk_s": 0.344,
+        "shots_per_kill": 25.3,
+        "by_class": {
+          "rifle": {
+            "shots": 102,
+            "accuracy": 0.206
+          },
+          "sniper": {
+            "shots": 0,
+            "accuracy": null
+          },
+          "pistol": {
+            "shots": 45,
+            "accuracy": 0.2
+          }
+        }
+      },
+      "utility": {
+        "smokes": 2,
+        "flashes": 0,
+        "hes": 3,
+        "mollies": 0,
+        "enemies_flashed": 0,
+        "team_flashed": 0,
+        "self_flashed": 0,
+        "flash_eff": 0.0,
+        "team_flash_rate": 0.0,
+        "flash_duration": 0.0,
+        "util_damage": 7.0,
+        "util_dmg_per_round": 0.7,
+        "died_with_util": 4,
+        "late_utility": 0
+      },
+      "positioning": {
+        "avg_nearest_teammate": 420.0,
+        "isolated_pct": 0.21,
+        "avg_centroid_dist": 555.0,
+        "zone_distribution": {
+          "CT出生点": 0.38,
+          "中路/其他": 0.22,
+          "B包点": 0.25,
+          "A包点": 0.14
+        },
+        "death_isolation_pct": 0.12,
+        "deaths": 8
+      },
+      "economy": {
+        "equip_avg": 2235.0,
+        "money_start_avg": 1865.0,
+        "money_left_at_death": 1564.0
+      },
+      "findings": [
+        {
+          "scope": "player:Dog",
+          "player": "Dog",
+          "team": "B",
+          "category": "配合",
+          "severity": 3,
+          "title": "Dog 的 KAST 只有 40.0%",
+          "detail": "有较多回合既没击杀、助攻，也没被补枪或存活，说明参与度低或脱节。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 5,
+              "text": "第 5 回合"
+            }
+          ],
+          "advice": "跟紧队内第一交火点，确保自己处于“能补枪/能被补”的距离。",
+          "drill": "5 人跑图：固定两人一组，练习同进同退与 3 秒内补枪。",
+          "pro_ref": "trade"
+        },
+        {
+          "scope": "player:Dog",
+          "player": "Dog",
+          "team": "B",
+          "category": "配合",
+          "severity": 3,
+          "title": "Dog 的死亡补枪率仅 0%",
+          "detail": "死亡后队友没能换掉击杀者，单走或被抓时尤其明显。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 5,
+              "text": "第 5 回合"
+            }
+          ],
+          "advice": "每次推进保持一名队友在 1 秒补枪距离内，不要独自探点。",
+          "drill": "双人架点练习：一人peek、一人补枪，统计 10 次中能换掉几次。",
+          "pro_ref": "trade"
+        },
+        {
+          "scope": "player:Dog",
+          "player": "Dog",
+          "team": "B",
+          "category": "道具",
+          "severity": 3,
+          "title": "Dog 的道具伤害仅 0.7/回合",
+          "detail": "道具更多是“丢了”，没有形成实际伤害或逼迫走位。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 5,
+              "text": "第 5 回合"
+            }
+          ],
+          "advice": "每次丢雷前先确认敌人可能站位，燃烧瓶用来清点而不是封路。",
+          "drill": "跑图记 3 个常用燃烧瓶落点，每局至少完成 2 次有效清点。",
+          "pro_ref": "utility"
+        },
+        {
+          "scope": "player:Dog",
+          "player": "Dog",
+          "team": "B",
+          "category": "道具",
+          "severity": 4,
+          "title": "Dog 有 4 次带着道具阵亡",
+          "detail": "道具没花出去就死，等于每回合少半套战术资源。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 5,
+              "text": "第 5 回合"
+            }
+          ],
+          "advice": "开局先规划道具用途：哪颗烟、哪颗闪、什么时候丢，不要留到残局。",
+          "drill": "每回合前 20 秒至少消耗 1 颗道具，训练“用道具换信息/换位置”。",
+          "pro_ref": "utility"
+        }
+      ]
+    },
+    {
+      "steamid": 76561198073049527,
+      "name": "miu miu",
+      "team": "B",
+      "team_name": "CT方(开局)",
+      "role": "步枪手",
+      "stats": {
+        "rounds": 10,
+        "kills": 3,
+        "deaths": 9,
+        "assists": 3,
+        "kd": 0.33,
+        "kast": 60.0,
+        "adr": 52.3,
+        "hs_pct": 66.7,
+        "opening_kills": 0,
+        "opening_deaths": 2,
+        "opening_win_rate": 0.0,
+        "traded_deaths": 1,
+        "trade_rate": 0.11,
+        "clutches_won": 0,
+        "multikills": 0,
+        "flash_assists": 1
+      },
+      "sides": {
+        "T": {
+          "rounds": 0,
+          "kills": 0,
+          "deaths": 0,
+          "adr": 0.0,
+          "kd": 0.0
+        },
+        "CT": {
+          "rounds": 10,
+          "kills": 4,
+          "deaths": 9,
+          "adr": 55.5,
+          "kd": 0.44
+        }
+      },
+      "aim": {
+        "shots": 79,
+        "hits": 13,
+        "accuracy": 0.165,
+        "hs_pct": 66.7,
+        "crosshair_error_deg": 0.8,
+        "flick_deg": 1.2,
+        "ttk_s": 0.0,
+        "shots_per_kill": 26.3,
+        "by_class": {
+          "rifle": {
+            "shots": 60,
+            "accuracy": 0.15
+          },
+          "sniper": {
+            "shots": 1,
+            "accuracy": 1.0
+          },
+          "pistol": {
+            "shots": 18,
+            "accuracy": 0.167
+          }
+        }
+      },
+      "utility": {
+        "smokes": 2,
+        "flashes": 1,
+        "hes": 3,
+        "mollies": 0,
+        "enemies_flashed": 4,
+        "team_flashed": 0,
+        "self_flashed": 1,
+        "flash_eff": 4.0,
+        "team_flash_rate": 0.0,
+        "flash_duration": 12.5,
+        "util_damage": 64.0,
+        "util_dmg_per_round": 6.4,
+        "died_with_util": 2,
+        "late_utility": 1
+      },
+      "positioning": {
+        "avg_nearest_teammate": 498.0,
+        "isolated_pct": 0.23,
+        "avg_centroid_dist": 817.0,
+        "zone_distribution": {
+          "CT出生点": 0.36,
+          "A包点": 0.4,
+          "中路/其他": 0.2,
+          "T出生点": 0.04
+        },
+        "death_isolation_pct": 0.11,
+        "deaths": 9
+      },
+      "economy": {
+        "equip_avg": 2710.0,
+        "money_start_avg": 1100.0,
+        "money_left_at_death": 969.0
+      },
+      "findings": [
+        {
+          "scope": "player:miu miu",
+          "player": "miu miu",
+          "team": "B",
+          "category": "枪法",
+          "severity": 3,
+          "title": "miu miu 的输出偏低（ADR 52.3）",
+          "detail": "伤害转化不足，常见于开枪时机晚、只打残血或站位离交火点太远。",
+          "evidence": [
+            {
+              "round": 3,
+              "text": "第 3 回合"
+            },
+            {
+              "round": 6,
+              "text": "第 6 回合"
+            },
+            {
+              "round": 8,
+              "text": "第 8 回合"
+            }
+          ],
+          "advice": "优先复盘自己每回合第一次开枪前的 3 秒：是否在队友交火时仍处于无用角度。",
+          "drill": "死斗 15 分钟只练“先手预瞄 + 第一枪”，每局记录自己的首杀/首死。",
+          "pro_ref": "aim"
+        },
+        {
+          "scope": "player:miu miu",
+          "player": "miu miu",
+          "team": "B",
+          "category": "配合",
+          "severity": 3,
+          "title": "miu miu 的 KAST 只有 60.0%",
+          "detail": "有较多回合既没击杀、助攻，也没被补枪或存活，说明参与度低或脱节。",
+          "evidence": [
+            {
+              "round": 3,
+              "text": "第 3 回合"
+            },
+            {
+              "round": 6,
+              "text": "第 6 回合"
+            },
+            {
+              "round": 8,
+              "text": "第 8 回合"
+            }
+          ],
+          "advice": "跟紧队内第一交火点，确保自己处于“能补枪/能被补”的距离。",
+          "drill": "5 人跑图：固定两人一组，练习同进同退与 3 秒内补枪。",
+          "pro_ref": "trade"
+        },
+        {
+          "scope": "player:miu miu",
+          "player": "miu miu",
+          "team": "B",
+          "category": "配合",
+          "severity": 3,
+          "title": "miu miu 的死亡补枪率仅 11%",
+          "detail": "死亡后队友没能换掉击杀者，单走或被抓时尤其明显。",
+          "evidence": [
+            {
+              "round": 3,
+              "text": "第 3 回合"
+            },
+            {
+              "round": 6,
+              "text": "第 6 回合"
+            },
+            {
+              "round": 8,
+              "text": "第 8 回合"
+            }
+          ],
+          "advice": "每次推进保持一名队友在 1 秒补枪距离内，不要独自探点。",
+          "drill": "双人架点练习：一人peek、一人补枪，统计 10 次中能换掉几次。",
+          "pro_ref": "trade"
+        }
+      ]
+    },
+    {
+      "steamid": 76561198258044111,
+      "name": "-ExΩtiC-",
+      "team": "B",
+      "team_name": "CT方(开局)",
+      "role": "步枪手",
+      "stats": {
+        "rounds": 10,
+        "kills": 8,
+        "deaths": 9,
+        "assists": 1,
+        "kd": 0.89,
+        "kast": 50.0,
+        "adr": 77.4,
+        "hs_pct": 25.0,
+        "opening_kills": 0,
+        "opening_deaths": 0,
+        "opening_win_rate": 0.0,
+        "traded_deaths": 1,
+        "trade_rate": 0.11,
+        "clutches_won": 0,
+        "multikills": 3,
+        "flash_assists": 0
+      },
+      "sides": {
+        "T": {
+          "rounds": 0,
+          "kills": 0,
+          "deaths": 0,
+          "adr": 0.0,
+          "kd": 0.0
+        },
+        "CT": {
+          "rounds": 10,
+          "kills": 9,
+          "deaths": 9,
+          "adr": 117.8,
+          "kd": 1.0
+        }
+      },
+      "aim": {
+        "shots": 153,
+        "hits": 25,
+        "accuracy": 0.163,
+        "hs_pct": 25.0,
+        "crosshair_error_deg": 3.8,
+        "flick_deg": 1.2,
+        "ttk_s": 0.578,
+        "shots_per_kill": 19.1,
+        "by_class": {
+          "rifle": {
+            "shots": 93,
+            "accuracy": 0.183
+          },
+          "sniper": {
+            "shots": 6,
+            "accuracy": 0.5
+          },
+          "pistol": {
+            "shots": 38,
+            "accuracy": 0.132
+          }
+        }
+      },
+      "utility": {
+        "smokes": 1,
+        "flashes": 2,
+        "hes": 3,
+        "mollies": 0,
+        "enemies_flashed": 1,
+        "team_flashed": 0,
+        "self_flashed": 1,
+        "flash_eff": 0.5,
+        "team_flash_rate": 0.0,
+        "flash_duration": 1.2,
+        "util_damage": 59.0,
+        "util_dmg_per_round": 5.9,
+        "died_with_util": 5,
+        "late_utility": 0
+      },
+      "positioning": {
+        "avg_nearest_teammate": 554.0,
+        "isolated_pct": 0.21,
+        "avg_centroid_dist": 398.0,
+        "zone_distribution": {
+          "CT出生点": 0.4,
+          "中路/其他": 0.3,
+          "A包点": 0.19,
+          "B包点": 0.11
+        },
+        "death_isolation_pct": 0.44,
+        "deaths": 9
+      },
+      "economy": {
+        "equip_avg": 1970.0,
+        "money_start_avg": 1165.0,
+        "money_left_at_death": 938.0
+      },
+      "findings": [
+        {
+          "scope": "player:-ExΩtiC-",
+          "player": "-ExΩtiC-",
+          "team": "B",
+          "category": "配合",
+          "severity": 3,
+          "title": "-ExΩtiC- 的 KAST 只有 50.0%",
+          "detail": "有较多回合既没击杀、助攻，也没被补枪或存活，说明参与度低或脱节。",
+          "evidence": [
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 5,
+              "text": "第 5 回合"
+            },
+            {
+              "round": 6,
+              "text": "第 6 回合"
+            }
+          ],
+          "advice": "跟紧队内第一交火点，确保自己处于“能补枪/能被补”的距离。",
+          "drill": "5 人跑图：固定两人一组，练习同进同退与 3 秒内补枪。",
+          "pro_ref": "trade"
+        },
+        {
+          "scope": "player:-ExΩtiC-",
+          "player": "-ExΩtiC-",
+          "team": "B",
+          "category": "配合",
+          "severity": 3,
+          "title": "-ExΩtiC- 的死亡补枪率仅 11%",
+          "detail": "死亡后队友没能换掉击杀者，单走或被抓时尤其明显。",
+          "evidence": [
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 5,
+              "text": "第 5 回合"
+            },
+            {
+              "round": 6,
+              "text": "第 6 回合"
+            }
+          ],
+          "advice": "每次推进保持一名队友在 1 秒补枪距离内，不要独自探点。",
+          "drill": "双人架点练习：一人peek、一人补枪，统计 10 次中能换掉几次。",
+          "pro_ref": "trade"
+        },
+        {
+          "scope": "player:-ExΩtiC-",
+          "player": "-ExΩtiC-",
+          "team": "B",
+          "category": "选位",
+          "severity": 4,
+          "title": "-ExΩtiC- 有 44% 的死亡是“孤身阵亡”",
+          "detail": "死亡时离最近队友超过 1200 单位，说明脱节、单摸或防守站位过深。",
+          "evidence": [
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 5,
+              "text": "第 5 回合"
+            },
+            {
+              "round": 6,
+              "text": "第 6 回合"
+            }
+          ],
+          "advice": "把“最近队友距离”作为硬指标：进攻时不独自越过第一交火点，防守时不站无退路的死点。",
+          "drill": "看自己的死亡回放，给每次死亡标注“可退/不可退”，不可退的位置下一局换掉。",
+          "pro_ref": "position"
+        },
+        {
+          "scope": "player:-ExΩtiC-",
+          "player": "-ExΩtiC-",
+          "team": "B",
+          "category": "道具",
+          "severity": 4,
+          "title": "-ExΩtiC- 有 5 次带着道具阵亡",
+          "detail": "道具没花出去就死，等于每回合少半套战术资源。",
+          "evidence": [
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 5,
+              "text": "第 5 回合"
+            },
+            {
+              "round": 6,
+              "text": "第 6 回合"
+            }
+          ],
+          "advice": "开局先规划道具用途：哪颗烟、哪颗闪、什么时候丢，不要留到残局。",
+          "drill": "每回合前 20 秒至少消耗 1 颗道具，训练“用道具换信息/换位置”。",
+          "pro_ref": "utility"
+        }
+      ]
+    },
+    {
+      "steamid": 76561198280975787,
+      "name": "povergo",
+      "team": "B",
+      "team_name": "CT方(开局)",
+      "role": "步枪手",
+      "stats": {
+        "rounds": 10,
+        "kills": 4,
+        "deaths": 9,
+        "assists": 0,
+        "kd": 0.44,
+        "kast": 40.0,
+        "adr": 34.1,
+        "hs_pct": 50.0,
+        "opening_kills": 1,
+        "opening_deaths": 1,
+        "opening_win_rate": 0.5,
+        "traded_deaths": 0,
+        "trade_rate": 0.0,
+        "clutches_won": 0,
+        "multikills": 1,
+        "flash_assists": 0
+      },
+      "sides": {
+        "T": {
+          "rounds": 0,
+          "kills": 0,
+          "deaths": 0,
+          "adr": 0.0,
+          "kd": 0.0
+        },
+        "CT": {
+          "rounds": 10,
+          "kills": 4,
+          "deaths": 9,
+          "adr": 45.9,
+          "kd": 0.44
+        }
+      },
+      "aim": {
+        "shots": 73,
+        "hits": 12,
+        "accuracy": 0.164,
+        "hs_pct": 50.0,
+        "crosshair_error_deg": 1.5,
+        "flick_deg": 3.8,
+        "ttk_s": 0.07,
+        "shots_per_kill": 18.2,
+        "by_class": {
+          "rifle": {
+            "shots": 17,
+            "accuracy": 0.0
+          },
+          "sniper": {
+            "shots": 1,
+            "accuracy": 0.0
+          },
+          "pistol": {
+            "shots": 33,
+            "accuracy": 0.273
+          }
+        }
+      },
+      "utility": {
+        "smokes": 4,
+        "flashes": 5,
+        "hes": 0,
+        "mollies": 0,
+        "enemies_flashed": 4,
+        "team_flashed": 2,
+        "self_flashed": 3,
+        "flash_eff": 0.8,
+        "team_flash_rate": 0.4,
+        "flash_duration": 19.9,
+        "util_damage": 0.0,
+        "util_dmg_per_round": 0.0,
+        "died_with_util": 2,
+        "late_utility": 0
+      },
+      "positioning": {
+        "avg_nearest_teammate": 487.0,
+        "isolated_pct": 0.2,
+        "avg_centroid_dist": 537.0,
+        "zone_distribution": {
+          "CT出生点": 0.35,
+          "A包点": 0.4,
+          "中路/其他": 0.23,
+          "B包点": 0.03
+        },
+        "death_isolation_pct": 0.67,
+        "deaths": 9
+      },
+      "economy": {
+        "equip_avg": 1815.0,
+        "money_start_avg": 750.0,
+        "money_left_at_death": 622.0
+      },
+      "findings": [
+        {
+          "scope": "player:povergo",
+          "player": "povergo",
+          "team": "B",
+          "category": "枪法",
+          "severity": 3,
+          "title": "povergo 的输出偏低（ADR 34.1）",
+          "detail": "伤害转化不足，常见于开枪时机晚、只打残血或站位离交火点太远。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 5,
+              "text": "第 5 回合"
+            }
+          ],
+          "advice": "优先复盘自己每回合第一次开枪前的 3 秒：是否在队友交火时仍处于无用角度。",
+          "drill": "死斗 15 分钟只练“先手预瞄 + 第一枪”，每局记录自己的首杀/首死。",
+          "pro_ref": "aim"
+        },
+        {
+          "scope": "player:povergo",
+          "player": "povergo",
+          "team": "B",
+          "category": "配合",
+          "severity": 3,
+          "title": "povergo 的 KAST 只有 40.0%",
+          "detail": "有较多回合既没击杀、助攻，也没被补枪或存活，说明参与度低或脱节。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 5,
+              "text": "第 5 回合"
+            }
+          ],
+          "advice": "跟紧队内第一交火点，确保自己处于“能补枪/能被补”的距离。",
+          "drill": "5 人跑图：固定两人一组，练习同进同退与 3 秒内补枪。",
+          "pro_ref": "trade"
+        },
+        {
+          "scope": "player:povergo",
+          "player": "povergo",
+          "team": "B",
+          "category": "配合",
+          "severity": 3,
+          "title": "povergo 的死亡补枪率仅 0%",
+          "detail": "死亡后队友没能换掉击杀者，单走或被抓时尤其明显。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 5,
+              "text": "第 5 回合"
+            }
+          ],
+          "advice": "每次推进保持一名队友在 1 秒补枪距离内，不要独自探点。",
+          "drill": "双人架点练习：一人peek、一人补枪，统计 10 次中能换掉几次。",
+          "pro_ref": "trade"
+        },
+        {
+          "scope": "player:povergo",
+          "player": "povergo",
+          "team": "B",
+          "category": "选位",
+          "severity": 4,
+          "title": "povergo 有 67% 的死亡是“孤身阵亡”",
+          "detail": "死亡时离最近队友超过 1200 单位，说明脱节、单摸或防守站位过深。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 5,
+              "text": "第 5 回合"
+            }
+          ],
+          "advice": "把“最近队友距离”作为硬指标：进攻时不独自越过第一交火点，防守时不站无退路的死点。",
+          "drill": "看自己的死亡回放，给每次死亡标注“可退/不可退”，不可退的位置下一局换掉。",
+          "pro_ref": "position"
+        },
+        {
+          "scope": "player:povergo",
+          "player": "povergo",
+          "team": "B",
+          "category": "道具",
+          "severity": 3,
+          "title": "povergo 的道具伤害仅 0.0/回合",
+          "detail": "道具更多是“丢了”，没有形成实际伤害或逼迫走位。",
+          "evidence": [
+            {
+              "round": 1,
+              "text": "第 1 回合"
+            },
+            {
+              "round": 2,
+              "text": "第 2 回合"
+            },
+            {
+              "round": 5,
+              "text": "第 5 回合"
+            }
+          ],
+          "advice": "每次丢雷前先确认敌人可能站位，燃烧瓶用来清点而不是封路。",
+          "drill": "跑图记 3 个常用燃烧瓶落点，每局至少完成 2 次有效清点。",
+          "pro_ref": "utility"
+        }
+      ]
+    }
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "sides": {
+        "A": "terrorist",
+        "B": "counter-terrorist"
+      },
+      "winner": "A",
+      "winner_name": "T方(开局)",
+      "reason": "terrorists_win",
+      "buy": {
+        "B": "手枪局",
+        "A": "手枪局"
+      },
+      "score": {
+        "A": 1,
+        "B": 0
+      },
+      "opening": {
+        "tick": 3086,
+        "attacker": "Подсосник blick'a",
+        "attacker_steamid": 76561197964020430,
+        "attacker_team": "A",
+        "victim": "miu miu",
+        "victim_team": "B",
+        "weapon": "p250",
+        "zone": "A包点",
+        "seconds": 20.703125
+      },
+      "plant": {
+        "site": "B",
+        "tick": 8259,
+        "planter": "IMI Negev",
+        "seconds": 101.5
+      },
+      "notes": [],
+      "duration_s": 146.2
+    },
+    {
+      "round": 2,
+      "sides": {
+        "A": "terrorist",
+        "B": "counter-terrorist"
+      },
+      "winner": "B",
+      "winner_name": "CT方(开局)",
+      "reason": "bomb_defused",
+      "buy": {
+        "B": "纯E",
+        "A": "强起"
+      },
+      "score": {
+        "A": 1,
+        "B": 1
+      },
+      "opening": {
+        "tick": 12085,
+        "attacker": "povergo",
+        "attacker_steamid": 76561198280975787,
+        "attacker_team": "B",
+        "victim": "Голова, глаза",
+        "victim_team": "A",
+        "weapon": "mp9",
+        "zone": "中路/其他",
+        "seconds": 21.65625
+      },
+      "plant": {
+        "site": "A",
+        "tick": 13361,
+        "planter": "Подсосник blick'a",
+        "seconds": 41.6
+      },
+      "notes": [
+        "下包后被 CT 回防成功"
+      ],
+      "duration_s": 97.8
+    },
+    {
+      "round": 3,
+      "sides": {
+        "A": "terrorist",
+        "B": "counter-terrorist"
+      },
+      "winner": "A",
+      "winner_name": "T方(开局)",
+      "reason": "terrorists_win",
+      "buy": {
+        "B": "全起",
+        "A": "强起"
+      },
+      "score": {
+        "A": 2,
+        "B": 1
+      },
+      "opening": {
+        "tick": 19429,
+        "attacker": "NIGHTSOUL",
+        "attacker_steamid": 76561198244754626,
+        "attacker_team": "A",
+        "victim": "Dog",
+        "victim_team": "B",
+        "weapon": "mac10",
+        "zone": "中路/其他",
+        "seconds": 38.578125
+      },
+      "plant": {
+        "site": "A",
+        "tick": 21853,
+        "planter": "Подсосник blick'a",
+        "seconds": 76.5
+      },
+      "notes": [],
+      "duration_s": 97.3
+    },
+    {
+      "round": 4,
+      "sides": {
+        "A": "terrorist",
+        "B": "counter-terrorist"
+      },
+      "winner": "A",
+      "winner_name": "T方(开局)",
+      "reason": "terrorists_win",
+      "buy": {
+        "B": "纯E",
+        "A": "全起"
+      },
+      "score": {
+        "A": 3,
+        "B": 1
+      },
+      "opening": {
+        "tick": 24380,
+        "attacker": "Подсосник blick'a",
+        "attacker_steamid": 76561197964020430,
+        "attacker_team": "A",
+        "victim": "Trahun <3 V",
+        "victim_team": "B",
+        "weapon": "mac10",
+        "zone": "B包点",
+        "seconds": 18.671875
+      },
+      "plant": {
+        "site": "B",
+        "tick": 25497,
+        "planter": "Подсосник blick'a",
+        "seconds": 36.1
+      },
+      "notes": [],
+      "duration_s": 72.0
+    },
+    {
+      "round": 5,
+      "sides": {
+        "A": "terrorist",
+        "B": "counter-terrorist"
+      },
+      "winner": "B",
+      "winner_name": "CT方(开局)",
+      "reason": "ct_win",
+      "buy": {
+        "B": "强起",
+        "A": "全起"
+      },
+      "score": {
+        "A": 3,
+        "B": 2
+      },
+      "opening": {
+        "tick": 29422,
+        "attacker": "NIGHTSOUL",
+        "attacker_steamid": 76561198244754626,
+        "attacker_team": "A",
+        "victim": "miu miu",
+        "victim_team": "B",
+        "weapon": "ak47",
+        "zone": "A包点",
+        "seconds": 25.46875
+      },
+      "plant": null,
+      "notes": [
+        "A方先拿到人数优势但被翻盘",
+        "拿到首杀却输掉回合"
+      ],
+      "duration_s": 80.2
+    },
+    {
+      "round": 6,
+      "sides": {
+        "A": "terrorist",
+        "B": "counter-terrorist"
+      },
+      "winner": "A",
+      "winner_name": "T方(开局)",
+      "reason": "target_bombed",
+      "buy": {
+        "B": "全起",
+        "A": "全起"
+      },
+      "score": {
+        "A": 4,
+        "B": 2
+      },
+      "opening": {
+        "tick": 34430,
+        "attacker": "NIGHTSOUL",
+        "attacker_steamid": 76561198244754626,
+        "attacker_team": "A",
+        "victim": "Trahun <3 V",
+        "victim_team": "B",
+        "weapon": "hegrenade",
+        "zone": "中路/其他",
+        "seconds": 23.515625
+      },
+      "plant": {
+        "site": "A",
+        "tick": 36196,
+        "planter": "IMI Negev",
+        "seconds": 51.1
+      },
+      "notes": [],
+      "duration_s": 119.1
+    },
+    {
+      "round": 7,
+      "sides": {
+        "A": "terrorist",
+        "B": "counter-terrorist"
+      },
+      "winner": "A",
+      "winner_name": "T方(开局)",
+      "reason": "terrorists_win",
+      "buy": {
+        "B": "强起",
+        "A": "全起"
+      },
+      "score": {
+        "A": 5,
+        "B": 2
+      },
+      "opening": {
+        "tick": 41696,
+        "attacker": "NIGHTSOUL",
+        "attacker_steamid": 76561198244754626,
+        "attacker_team": "A",
+        "victim": "povergo",
+        "victim_team": "B",
+        "weapon": "ak47",
+        "zone": "中路/其他",
+        "seconds": 17.9375
+      },
+      "plant": {
+        "site": "A",
+        "tick": 44650,
+        "planter": "IMI Negev",
+        "seconds": 64.1
+      },
+      "notes": [],
+      "duration_s": 98.0
+    },
+    {
+      "round": 8,
+      "sides": {
+        "A": "terrorist",
+        "B": "counter-terrorist"
+      },
+      "winner": "A",
+      "winner_name": "T方(开局)",
+      "reason": "target_bombed",
+      "buy": {
+        "B": "纯E",
+        "A": "全起"
+      },
+      "score": {
+        "A": 6,
+        "B": 2
+      },
+      "opening": {
+        "tick": 47942,
+        "attacker": "123",
+        "attacker_steamid": 76561198265366770,
+        "attacker_team": "A",
+        "victim": "Trahun <3 V",
+        "victim_team": "B",
+        "weapon": "ak47",
+        "zone": "A包点",
+        "seconds": 17.53125
+      },
+      "plant": {
+        "site": "B",
+        "tick": 49094,
+        "planter": "IMI Negev",
+        "seconds": 35.5
+      },
+      "notes": [],
+      "duration_s": 103.5
+    },
+    {
+      "round": 9,
+      "sides": {
+        "A": "terrorist",
+        "B": "counter-terrorist"
+      },
+      "winner": "A",
+      "winner_name": "T方(开局)",
+      "reason": "terrorists_win",
+      "buy": {
+        "B": "强起",
+        "A": "全起"
+      },
+      "score": {
+        "A": 7,
+        "B": 2
+      },
+      "opening": {
+        "tick": 54599,
+        "attacker": "NIGHTSOUL",
+        "attacker_steamid": 76561198244754626,
+        "attacker_team": "A",
+        "victim": "Dog",
+        "victim_team": "B",
+        "weapon": "ak47",
+        "zone": "B包点",
+        "seconds": 18.015625
+      },
+      "plant": null,
+      "notes": [],
+      "duration_s": 66.3
+    },
+    {
+      "round": 10,
+      "sides": {
+        "A": "terrorist",
+        "B": "counter-terrorist"
+      },
+      "winner": "A",
+      "winner_name": "T方(开局)",
+      "reason": "ct_surrender",
+      "buy": {
+        "B": "纯E",
+        "A": "强起"
+      },
+      "score": {
+        "A": 8,
+        "B": 2
+      },
+      "opening": {
+        "tick": 57208,
+        "attacker": "123",
+        "attacker_steamid": 76561198265366770,
+        "attacker_team": "A",
+        "victim": "123",
+        "victim_team": "A",
+        "weapon": "world",
+        "zone": "T出生点",
+        "seconds": -2.484375
+      },
+      "plant": null,
+      "notes": [
+        "B方先拿到人数优势但被翻盘"
+      ],
+      "duration_s": 4.7
+    }
+  ],
+  "findings": [
+    {
+      "scope": "team:CT方(开局)",
+      "team": "B",
+      "category": "战术",
+      "severity": 4,
+      "title": "CT方(开局) 的 CT 半场胜率只有 20%",
+      "detail": "防守端丢分过多，常见原因是前压送首杀、包点站位被读透、或回防脱节。",
+      "evidence": [
+        {
+          "round": 1,
+          "text": "第 1 回合"
+        },
+        {
+          "round": 2,
+          "text": "第 2 回合"
+        },
+        {
+          "round": 3,
+          "text": "第 3 回合"
+        }
+      ],
+      "advice": "先把默认防守站稳：每回合至少保留 1 名自由人拿信息，不要 5 人全缩包点。",
+      "drill": "跑图：CT 默认 2-1-2 站位，练习 10 秒内从信息到轮转的沟通。",
+      "pro_ref": "ct_setup"
+    },
+    {
+      "scope": "team:CT方(开局)",
+      "team": "B",
+      "category": "战术",
+      "severity": 4,
+      "title": "CT方(开局) 的首杀对决胜率仅 11%",
+      "detail": "开局对枪长期吃亏，回合从 4v5 开始，战术空间被压缩。",
+      "evidence": [
+        {
+          "round": 1,
+          "text": "第 1 回合"
+        },
+        {
+          "round": 2,
+          "text": "第 2 回合"
+        },
+        {
+          "round": 3,
+          "text": "第 3 回合"
+        }
+      ],
+      "advice": "把开局道具和拉枪顺序固定下来，避免无信息干拉；首杀后立刻报“几个、哪、血”。",
+      "drill": "练 3 套开局：A 快、B 慢、中路控制，每套要求首杀时至少 4 人活着。",
+      "pro_ref": "opening"
+    },
+    {
+      "scope": "player:-ExΩtiC-",
+      "player": "-ExΩtiC-",
+      "team": "B",
+      "category": "选位",
+      "severity": 4,
+      "title": "-ExΩtiC- 有 44% 的死亡是“孤身阵亡”",
+      "detail": "死亡时离最近队友超过 1200 单位，说明脱节、单摸或防守站位过深。",
+      "evidence": [
+        {
+          "round": 2,
+          "text": "第 2 回合"
+        },
+        {
+          "round": 5,
+          "text": "第 5 回合"
+        },
+        {
+          "round": 6,
+          "text": "第 6 回合"
+        }
+      ],
+      "advice": "把“最近队友距离”作为硬指标：进攻时不独自越过第一交火点，防守时不站无退路的死点。",
+      "drill": "看自己的死亡回放，给每次死亡标注“可退/不可退”，不可退的位置下一局换掉。",
+      "pro_ref": "position"
+    },
+    {
+      "scope": "player:povergo",
+      "player": "povergo",
+      "team": "B",
+      "category": "选位",
+      "severity": 4,
+      "title": "povergo 有 67% 的死亡是“孤身阵亡”",
+      "detail": "死亡时离最近队友超过 1200 单位，说明脱节、单摸或防守站位过深。",
+      "evidence": [
+        {
+          "round": 1,
+          "text": "第 1 回合"
+        },
+        {
+          "round": 2,
+          "text": "第 2 回合"
+        },
+        {
+          "round": 5,
+          "text": "第 5 回合"
+        }
+      ],
+      "advice": "把“最近队友距离”作为硬指标：进攻时不独自越过第一交火点，防守时不站无退路的死点。",
+      "drill": "看自己的死亡回放，给每次死亡标注“可退/不可退”，不可退的位置下一局换掉。",
+      "pro_ref": "position"
+    },
+    {
+      "scope": "player:123",
+      "player": "123",
+      "team": "A",
+      "category": "道具",
+      "severity": 4,
+      "title": "123 有 9 次闪到队友",
+      "detail": "团队闪光配合失误，直接送掉队友的对枪窗口。",
+      "evidence": [
+        {
+          "round": 1,
+          "text": "第 1 回合"
+        },
+        {
+          "round": 3,
+          "text": "第 3 回合"
+        },
+        {
+          "round": 4,
+          "text": "第 4 回合"
+        }
+      ],
+      "advice": "建立“谁先出、谁丢闪”的固定口令，丢闪后必须报“闪了”。",
+      "drill": "5 人跑图：只允许辅助位丢闪，突破手听到“闪”后 0.5 秒内拉出。",
+      "pro_ref": "flash"
+    },
+    {
+      "scope": "player:Подсосник blick'a",
+      "player": "Подсосник blick'a",
+      "team": "A",
+      "category": "道具",
+      "severity": 4,
+      "title": "Подсосник blick'a 有 3 次闪到队友",
+      "detail": "团队闪光配合失误，直接送掉队友的对枪窗口。",
+      "evidence": [
+        {
+          "round": 1,
+          "text": "第 1 回合"
+        },
+        {
+          "round": 2,
+          "text": "第 2 回合"
+        },
+        {
+          "round": 3,
+          "text": "第 3 回合"
+        }
+      ],
+      "advice": "建立“谁先出、谁丢闪”的固定口令，丢闪后必须报“闪了”。",
+      "drill": "5 人跑图：只允许辅助位丢闪，突破手听到“闪”后 0.5 秒内拉出。",
+      "pro_ref": "flash"
+    },
+    {
+      "scope": "player:IMI Negev",
+      "player": "IMI Negev",
+      "team": "A",
+      "category": "道具",
+      "severity": 4,
+      "title": "IMI Negev 有 5 次闪到队友",
+      "detail": "团队闪光配合失误，直接送掉队友的对枪窗口。",
+      "evidence": [
+        {
+          "round": 1,
+          "text": "第 1 回合"
+        },
+        {
+          "round": 3,
+          "text": "第 3 回合"
+        },
+        {
+          "round": 9,
+          "text": "第 9 回合"
+        }
+      ],
+      "advice": "建立“谁先出、谁丢闪”的固定口令，丢闪后必须报“闪了”。",
+      "drill": "5 人跑图：只允许辅助位丢闪，突破手听到“闪”后 0.5 秒内拉出。",
+      "pro_ref": "flash"
+    },
+    {
+      "scope": "player:Dog",
+      "player": "Dog",
+      "team": "B",
+      "category": "道具",
+      "severity": 4,
+      "title": "Dog 有 4 次带着道具阵亡",
+      "detail": "道具没花出去就死，等于每回合少半套战术资源。",
+      "evidence": [
+        {
+          "round": 1,
+          "text": "第 1 回合"
+        },
+        {
+          "round": 2,
+          "text": "第 2 回合"
+        },
+        {
+          "round": 5,
+          "text": "第 5 回合"
+        }
+      ],
+      "advice": "开局先规划道具用途：哪颗烟、哪颗闪、什么时候丢，不要留到残局。",
+      "drill": "每回合前 20 秒至少消耗 1 颗道具，训练“用道具换信息/换位置”。",
+      "pro_ref": "utility"
+    },
+    {
+      "scope": "player:-ExΩtiC-",
+      "player": "-ExΩtiC-",
+      "team": "B",
+      "category": "道具",
+      "severity": 4,
+      "title": "-ExΩtiC- 有 5 次带着道具阵亡",
+      "detail": "道具没花出去就死，等于每回合少半套战术资源。",
+      "evidence": [
+        {
+          "round": 2,
+          "text": "第 2 回合"
+        },
+        {
+          "round": 5,
+          "text": "第 5 回合"
+        },
+        {
+          "round": 6,
+          "text": "第 6 回合"
+        }
+      ],
+      "advice": "开局先规划道具用途：哪颗烟、哪颗闪、什么时候丢，不要留到残局。",
+      "drill": "每回合前 20 秒至少消耗 1 颗道具，训练“用道具换信息/换位置”。",
+      "pro_ref": "utility"
+    },
+    {
+      "scope": "team:T方(开局)",
+      "team": "A",
+      "category": "配合",
+      "severity": 4,
+      "title": "T方(开局) 的团队补枪率只有 21%",
+      "detail": "队友死亡后很少换掉击杀者，说明队形拉得太开或没人愿意补枪。",
+      "evidence": [
+        {
+          "round": 1,
+          "text": "第 1 回合"
+        },
+        {
+          "round": 2,
+          "text": "第 2 回合"
+        },
+        {
+          "round": 3,
+          "text": "第 3 回合"
+        }
+      ],
+      "advice": "进攻/防守都保持双人链：一人死，另一人必须在 1.5 秒内能补枪。",
+      "drill": "双人补枪练习：10 次 peek 中至少换掉 6 次，否则加练同步。",
+      "pro_ref": "trade"
+    },
+    {
+      "scope": "team:CT方(开局)",
+      "team": "B",
+      "category": "配合",
+      "severity": 4,
+      "title": "CT方(开局) 的团队补枪率只有 9%",
+      "detail": "队友死亡后很少换掉击杀者，说明队形拉得太开或没人愿意补枪。",
+      "evidence": [
+        {
+          "round": 1,
+          "text": "第 1 回合"
+        },
+        {
+          "round": 2,
+          "text": "第 2 回合"
+        },
+        {
+          "round": 3,
+          "text": "第 3 回合"
+        }
+      ],
+      "advice": "进攻/防守都保持双人链：一人死，另一人必须在 1.5 秒内能补枪。",
+      "drill": "双人补枪练习：10 次 peek 中至少换掉 6 次，否则加练同步。",
+      "pro_ref": "trade"
+    },
+    {
+      "scope": "player:123",
+      "player": "123",
+      "team": "A",
+      "category": "枪法",
+      "severity": 3,
+      "title": "123 的子弹命中率仅 15%",
+      "detail": "大量子弹落空，可能是压枪/急停不过关，或远距离强行对枪。",
+      "evidence": [
+        {
+          "round": 1,
+          "text": "第 1 回合"
+        },
+        {
+          "round": 3,
+          "text": "第 3 回合"
+        },
+        {
+          "round": 4,
+          "text": "第 4 回合"
+        }
+      ],
+      "advice": "减少无意义的超远距离扫射，先保证 15 米内急停第一枪。",
+      "drill": "创意工坊压枪图 + 急停图各 10 分钟，命中率低于 70% 不进入下一组。",
+      "pro_ref": "aim"
+    },
+    {
+      "scope": "player:Голова, глаза",
+      "player": "Голова, глаза",
+      "team": "A",
+      "category": "枪法",
+      "severity": 3,
+      "title": "Голова, глаза 的输出偏低（ADR 56.6）",
+      "detail": "伤害转化不足，常见于开枪时机晚、只打残血或站位离交火点太远。",
+      "evidence": [
+        {
+          "round": 1,
+          "text": "第 1 回合"
+        },
+        {
+          "round": 7,
+          "text": "第 7 回合"
+        },
+        {
+          "round": 8,
+          "text": "第 8 回合"
+        }
+      ],
+      "advice": "优先复盘自己每回合第一次开枪前的 3 秒：是否在队友交火时仍处于无用角度。",
+      "drill": "死斗 15 分钟只练“先手预瞄 + 第一枪”，每局记录自己的首杀/首死。",
+      "pro_ref": "aim"
+    },
+    {
+      "scope": "player:Голова, глаза",
+      "player": "Голова, глаза",
+      "team": "A",
+      "category": "枪法",
+      "severity": 3,
+      "title": "Голова, глаза 的子弹命中率仅 9%",
+      "detail": "大量子弹落空，可能是压枪/急停不过关，或远距离强行对枪。",
+      "evidence": [
+        {
+          "round": 1,
+          "text": "第 1 回合"
+        },
+        {
+          "round": 7,
+          "text": "第 7 回合"
+        },
+        {
+          "round": 8,
+          "text": "第 8 回合"
+        }
+      ],
+      "advice": "减少无意义的超远距离扫射，先保证 15 米内急停第一枪。",
+      "drill": "创意工坊压枪图 + 急停图各 10 分钟，命中率低于 70% 不进入下一组。",
+      "pro_ref": "aim"
+    },
+    {
+      "scope": "player:NIGHTSOUL",
+      "player": "NIGHTSOUL",
+      "team": "A",
+      "category": "枪法",
+      "severity": 3,
+      "title": "NIGHTSOUL 的子弹命中率仅 13%",
+      "detail": "大量子弹落空，可能是压枪/急停不过关，或远距离强行对枪。",
+      "evidence": [
+        {
+          "round": 2,
+          "text": "第 2 回合"
+        },
+        {
+          "round": 3,
+          "text": "第 3 回合"
+        },
+        {
+          "round": 4,
+          "text": "第 4 回合"
+        }
+      ],
+      "advice": "减少无意义的超远距离扫射，先保证 15 米内急停第一枪。",
+      "drill": "创意工坊压枪图 + 急停图各 10 分钟，命中率低于 70% 不进入下一组。",
+      "pro_ref": "aim"
+    },
+    {
+      "scope": "player:IMI Negev",
+      "player": "IMI Negev",
+      "team": "A",
+      "category": "枪法",
+      "severity": 3,
+      "title": "IMI Negev 的输出偏低（ADR 31.3）",
+      "detail": "伤害转化不足，常见于开枪时机晚、只打残血或站位离交火点太远。",
+      "evidence": [
+        {
+          "round": 1,
+          "text": "第 1 回合"
+        },
+        {
+          "round": 3,
+          "text": "第 3 回合"
+        },
+        {
+          "round": 9,
+          "text": "第 9 回合"
+        }
+      ],
+      "advice": "优先复盘自己每回合第一次开枪前的 3 秒：是否在队友交火时仍处于无用角度。",
+      "drill": "死斗 15 分钟只练“先手预瞄 + 第一枪”，每局记录自己的首杀/首死。",
+      "pro_ref": "aim"
+    },
+    {
+      "scope": "player:IMI Negev",
+      "player": "IMI Negev",
+      "team": "A",
+      "category": "枪法",
+      "severity": 3,
+      "title": "IMI Negev 的子弹命中率仅 5%",
+      "detail": "大量子弹落空，可能是压枪/急停不过关，或远距离强行对枪。",
+      "evidence": [
+        {
+          "round": 1,
+          "text": "第 1 回合"
+        },
+        {
+          "round": 3,
+          "text": "第 3 回合"
+        },
+        {
+          "round": 9,
+          "text": "第 9 回合"
+        }
+      ],
+      "advice": "减少无意义的超远距离扫射，先保证 15 米内急停第一枪。",
+      "drill": "创意工坊压枪图 + 急停图各 10 分钟，命中率低于 70% 不进入下一组。",
+      "pro_ref": "aim"
+    },
+    {
+      "scope": "player:Trahun <3 V",
+      "player": "Trahun <3 V",
+      "team": "B",
+      "category": "枪法",
+      "severity": 3,
+      "title": "Trahun <3 V 的输出偏低（ADR 42.5）",
+      "detail": "伤害转化不足，常见于开枪时机晚、只打残血或站位离交火点太远。",
+      "evidence": [
+        {
+          "round": 2,
+          "text": "第 2 回合"
+        },
+        {
+          "round": 7,
+          "text": "第 7 回合"
+        },
+        {
+          "round": 10,
+          "text": "第 10 回合"
+        }
+      ],
+      "advice": "优先复盘自己每回合第一次开枪前的 3 秒：是否在队友交火时仍处于无用角度。",
+      "drill": "死斗 15 分钟只练“先手预瞄 + 第一枪”，每局记录自己的首杀/首死。",
+      "pro_ref": "aim"
+    }
+  ],
+  "benchmarks": {
+    "adr": {
+      "pro": 80,
+      "avg": 70,
+      "low": 60
+    },
+    "kast": {
+      "pro": 72,
+      "avg": 68,
+      "low": 63
+    },
+    "hs_pct": {
+      "pro": 48,
+      "avg": 42,
+      "low": 35
+    },
+    "opening_win_rate": {
+      "pro": 0.55,
+      "avg": 0.5,
+      "low": 0.42
+    },
+    "trade_rate": {
+      "pro": 0.6,
+      "avg": 0.5,
+      "low": 0.4
+    },
+    "flash_eff": {
+      "pro": 1.2,
+      "avg": 0.9,
+      "low": 0.7
+    },
+    "util_dmg_per_round": {
+      "pro": 9.0,
+      "avg": 6.0,
+      "low": 4.0
+    },
+    "isolated_pct": {
+      "pro": 0.15,
+      "avg": 0.22,
+      "low": 0.3
+    },
+    "crosshair_error_deg": {
+      "pro": 4.0,
+      "avg": 7.0,
+      "low": 10.0
+    }
+  }
+}

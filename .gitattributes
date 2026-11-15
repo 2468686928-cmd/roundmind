@@ -1,0 +1,31 @@
+"/RoundMind-Inferno/.tools/vrf/Source2Viewer-CLI.exe" filter=lfs diff=lfs merge=lfs -text
+"/RoundMind-Inferno/assets/Inferno.rmin" filter=lfs diff=lfs merge=lfs -text
+"/RoundMind-Inferno/assets/official/de_inferno.bin" filter=lfs diff=lfs merge=lfs -text
+"/RoundMind-Inferno/assets/official/world_physics_physics.bin" filter=lfs diff=lfs merge=lfs -text
+"/RoundMind_V4.2_整理.zip" filter=lfs diff=lfs merge=lfs -text
+"/RoundMind_V4.2_整理/P12 全地图适配与集成质量保障/dist-diagnostic/RoundMind.exe" filter=lfs diff=lfs merge=lfs -text
+"/RoundMind_V4.2_整理/P12 全地图适配与集成质量保障/dist-verified/RoundMind.exe" filter=lfs diff=lfs merge=lfs -text
+"/RoundMind_V4.2_整理/P12 全地图适配与集成质量保障/dist/RoundMind.exe" filter=lfs diff=lfs merge=lfs -text
+"/demos/cologne-major-2026-final/furia-vs-falcons-m1-mirage.dem" filter=lfs diff=lfs merge=lfs -text
+"/demos/cologne-major-2026-final/furia-vs-falcons-m2-anubis.dem" filter=lfs diff=lfs merge=lfs -text
+"/demos/cologne-major-2026-final/furia-vs-falcons-m3-inferno.dem" filter=lfs diff=lfs merge=lfs -text
+"/demos/inferno-d38abdf7595c.dem" filter=lfs diff=lfs merge=lfs -text
+"/iem-cologne-major-2026-furia-vs-falcons-bo5-KYwh5Z9rwDlzjmTFrwu0mb.rar" filter=lfs diff=lfs merge=lfs -text
+"/iem-cologne-major-2026-furia-vs-falcons-bo5-KYwh5Z9rwDlzjmTFrwu0mb/furia-vs-falcons-m1-mirage.dem" filter=lfs diff=lfs merge=lfs -text
+"/iem-cologne-major-2026-furia-vs-falcons-bo5-KYwh5Z9rwDlzjmTFrwu0mb/furia-vs-falcons-m2-anubis.dem" filter=lfs diff=lfs merge=lfs -text
+"/iem-cologne-major-2026-furia-vs-falcons-bo5-KYwh5Z9rwDlzjmTFrwu0mb/furia-vs-falcons-m3-inferno.dem" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/.deps/_polars_runtime_32/_polars_runtime.pyd" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/.venv-desktop/Lib/site-packages/_polars_runtime_32/_polars_runtime.pyd" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/build/RoundMind/RoundMind.pkg" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/build/baseline-pack/RoundMind/RoundMind.pkg" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/build/p01/RoundMind/RoundMind.pkg" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/dist-baseline/RoundMind.exe" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/dist-cologne-verified/RoundMind.exe" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/dist-cologne/RoundMind.exe" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/dist-diagnostic/RoundMind.exe" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/dist-inferno-library/RoundMind.exe" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/dist-p01/RoundMind.exe" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/dist-p02-p05/RoundMind.exe" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/dist-p06-p12/RoundMind.exe" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/dist-verified/RoundMind.exe" filter=lfs diff=lfs merge=lfs -text
+"/roundmind-collector/dist/RoundMind.exe" filter=lfs diff=lfs merge=lfs -text
