@@ -158,8 +158,9 @@ class RoundReplay {
     const {version_status: version, patch, demo_patch: demo} = this.geometry3d;
     const reference = version === 'same' ? `网格与录像补丁一致（${patch}）`
       : version === 'different' ? `网格 ${patch} / 录像 ${demo}，版本不同` : '网格补丁未核对';
-    const view = {orbit: '自由观察', follow: '跟随玩家', pov: '重建玩家视角（相机高 64 单位）'}[mode];
     const row = states.find(state => state[0] === player);
+    const eye = Math.round(64 - 18 * (Number.isFinite(row?.[10]) ? row[10] : 0));
+    const view = {orbit: '自由观察', follow: '跟随玩家', pov: `重建玩家视角（相机高 ${eye} 单位）`}[mode];
     const label = mode === 'orbit' ? '' : visible && row
       ? ` · ${this.name(player)} · ${row[8] ?? '—'} HP${row[9] ? ` · ${row[9]}` : ''}`
       : player ? ' · 该 tick 缺少可用的玩家视角采样' : ' · 请在「关注玩家」选择玩家';
@@ -279,6 +280,35 @@ class RoundReplay {
       this.seek(Math.floor(tick));
       if (tick === this.data.end_tick) this.pause();
     }, 80);
+  }
+
+  /**
+   * Positions between two samples for the 3D view only, so the camera and players move smoothly. The 2D replay
+   * and every evidence label keep showing the recorded sample.
+   */
+  smoothStates(tick) {
+    const {frames, sample_step: step} = this.data;
+    let low = 0, high = frames.length;
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (frames[middle][0] <= tick) low = middle + 1;
+      else high = middle;
+    }
+    const before = frames[low - 1], after = frames[low];
+    if (!before || !after || after[0] - before[0] > step * 2 || tick === before[0]) return null;
+    const t = (tick - before[0]) / (after[0] - before[0]);
+    const next = new Map(after[1].map(state => [state[0], state]));
+    const lerp = (a, b) => Number.isFinite(a) && Number.isFinite(b) ? a + (b - a) * t : a;
+    return before[1].filter(([, , alive, x, y, z]) => alive && [x, y, z].every(Number.isFinite)).map(state => {
+      const other = next.get(state[0]);
+      if (!other?.[2] || other[1] !== state[1] || Math.hypot(other[3] - state[3], other[4] - state[4]) > 200) return state;
+      const turn = Number.isFinite(state[6]) && Number.isFinite(other[6])
+        ? state[6] + ((((other[6] - state[6]) % 360) + 540) % 360 - 180) * t : state[6];
+      const mixed = [...state];
+      for (const index of [3, 4, 5, 7, 10]) mixed[index] = lerp(state[index], other[index]);
+      mixed[6] = turn;
+      return mixed;
+    });
   }
 
   frameAt(tick) {
@@ -740,6 +770,6 @@ class RoundReplay {
       ? `采样 tick ${frame[0]} · ${states.length} 名玩家有存活位置` : '此时段没有玩家位置采样';
     this.renderNeighbors(anchor, states);
     this.renderCombatEvidence();
-    this.draw3D(tick, states);
+    this.draw3D(tick, this.smoothStates(tick) ?? states);
   }
 }

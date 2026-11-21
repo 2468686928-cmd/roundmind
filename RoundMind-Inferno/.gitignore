@@ -1,0 +1,4 @@
+# Built locally from the CS2 install by export-viewmodels.py / pack-viewmodels.py
+assets/official/viewmodels/
+assets/viewmodels/
+__pycache__/

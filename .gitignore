@@ -1,0 +1,7 @@
+# Python caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local settings of the external AI client: it stores the API key when "remember" is on.
+外接AI/config.json

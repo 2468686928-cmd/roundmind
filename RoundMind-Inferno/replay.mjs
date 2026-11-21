@@ -1,4 +1,4 @@
-import { GreaterDepth, Group, MathUtils, Mesh, MeshBasicMaterial } from 'three';
+import { GreaterDepth, Group, MathUtils, Mesh, MeshBasicMaterial, Quaternion, Vector3 } from 'three';
 
 const byId = id => document.getElementById(id);
 const teamColor = { 2: '#ffc17b', 3: '#8ac7ff' };
@@ -15,6 +15,27 @@ function radarPoint(x, y, size) {
   return [(x + 2087) * scale, (3870 - y) * scale];
 }
 
+/**
+ * Cubic Hermite interpolation with tangents from the neighbouring samples (Catmull–Rom for uneven tick
+ * spacing). Straight lerp between 4-tick samples makes strafing look robotic; the curve keeps the
+ * acceleration that the real movement has.
+ */
+function hermite(p0, p1, p2, p3, t0, t1, t2, t3, u) {
+  const span = t2 - t1;
+  const m1 = t2 > t0 ? (p2 - p0) / (t2 - t0) * span : p2 - p1;
+  const m2 = t3 > t1 ? (p3 - p1) / (t3 - t1) * span : p2 - p1;
+  const u2 = u * u;
+  const u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * p1 + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * p2 + (u3 - u2) * m2;
+}
+
+const angleDelta = (from, to) => MathUtils.euclideanModulo(to - from + 180, 360) - 180;
+const FALL_SECONDS = .55;
+const fallAxis = new Vector3();
+const fallTurn = new Quaternion();
+const heading = new Quaternion();
+const up = new Vector3(0, 0, 1);
+
 function floorIndex(frames, tick) {
   let low = 0;
   let high = frames.length - 1;
@@ -27,7 +48,7 @@ function floorIndex(frames, tick) {
 }
 
 export function bindReplay(data, templates, controls, weaponLibrary) {
-  if (data.version !== 2 || data.map !== 'de_inferno' || !data.rounds.length || !data.players.length) {
+  if (![2, 3].includes(data.version) || data.map !== 'de_inferno' || !data.rounds.length || !data.players.length) {
     throw new Error('录像数据不适用于当前官方 Inferno 场景');
   }
   const roster = byId('roster');
@@ -148,7 +169,11 @@ export function bindReplay(data, templates, controls, weaponLibrary) {
   const playerIndex = new Map(data.players.map((player, index) => [player.id, index]));
 
   function updateWeapon(player, name, side, amount) {
-    if (!weaponLibrary) return;
+    if (!weaponLibrary) {
+      // No static library: the first-person view can still use the official view models.
+      player.weaponId = controls.resolveWeapon?.(name, side) ?? null;
+      return;
+    }
     const id = weaponLibrary.resolve(name, side);
     if (id !== player.weaponId) {
       player.weaponId = id;
@@ -204,6 +229,8 @@ export function bindReplay(data, templates, controls, weaponLibrary) {
     xray = !xray;
     xrayButton.setAttribute('aria-pressed', String(xray));
     for (const player of players) for (const outline of player.outlines) outline.visible = xray;
+    currentFrame = null;
+    paint();
   }
 
   function paintHud() {
@@ -238,7 +265,7 @@ export function bindReplay(data, templates, controls, weaponLibrary) {
     radarContext.clearRect(0, 0, size, size);
     radarTargets = [];
     for (const { root, button } of players) {
-      if (!root.visible) continue;
+      if (!root.visible || !root.userData.alive) continue;
       const [x, y] = radarPoint(root.position.x, root.position.y, size);
       if (x < 0 || x > size || y < 0 || y > size) continue;
       radarTargets.push({ x, y, root });
@@ -262,7 +289,7 @@ export function bindReplay(data, templates, controls, weaponLibrary) {
     }
     povStatus.hidden = !selected || view !== 'pov';
     if (!povStatus.hidden) {
-      const state = selected.visible ? (selected.userData.duck >= .5 ? ' · 蹲姿' : '') : ' · 已阵亡或当前缺少视角';
+      const state = selected.userData.alive ? (selected.userData.duck >= .5 ? ' · 蹲姿' : '') : ' · 已阵亡或当前缺少视角';
       const label = `第一人称 · ${selected.userData.name}${state}`;
       if (povStatus.textContent !== label) povStatus.textContent = label;
     }
@@ -281,7 +308,7 @@ export function bindReplay(data, templates, controls, weaponLibrary) {
         feedEntries.delete(entryKey);
       }
     }
-    recent.forEach(([eventTick, attacker, victim, weapon], index) => {
+    recent.forEach(([eventTick, attacker, victim, weapon, headshot, penetrated], index) => {
       const entryKey = entryKeys[index];
       const existing = feedEntries.get(entryKey);
       if (existing) {
@@ -301,7 +328,21 @@ export function bindReplay(data, templates, controls, weaponLibrary) {
       const icon = document.createElement('span');
       icon.className = 'weapon';
       icon.textContent = weaponNames[weapon] ?? weapon.replaceAll('_', ' ').toUpperCase();
-      button.append(participant(attacker, '环境'), icon, participant(victim, '未知'));
+      const marks = [icon];
+      if (penetrated) {
+        const wallbang = document.createElement('span');
+        wallbang.className = 'wallbang';
+        wallbang.textContent = '穿';
+        wallbang.title = '穿透击杀';
+        marks.push(wallbang);
+      }
+      if (headshot) {
+        const mark = document.createElement('span');
+        mark.className = 'headshot';
+        mark.title = '爆头';
+        marks.push(mark);
+      }
+      button.append(participant(attacker, '环境'), ...marks, participant(victim, '未知'));
       button.title = `跳到击杀 Tick ${eventTick}`;
       button.addEventListener('click', () => {
         setPlaying(false);
@@ -313,12 +354,159 @@ export function bindReplay(data, templates, controls, weaponLibrary) {
     });
   }
 
+  /**
+   * Bodies stay where the player died for the rest of the round, as in game. The model buckles at the knees and
+   * falls away from the killer, pivoting on the feet.
+   */
+  function poseCorpse(player, side) {
+    const { root, morphs, hand, outlines } = player;
+    const id = root.userData.playerId;
+    if (player.corpse?.round !== round || player.corpse.tick > tick) {
+      player.corpse = null;
+      const kill = round.kills.findLast(entry => entry[2] === id && entry[0] <= tick);
+      if (!kill) return false;
+      const deathTick = kill[0];
+      let index = floorIndex(round.frames, deathTick);
+      let last = null;
+      for (; index >= 0 && !last; index--) {
+        last = round.frames[index][1].find(item => item[0] === root.userData.slot && item[2] > 0);
+      }
+      if (!last) return false;
+      const attacker = kill[1] && playerIndex.has(kill[1]) ? poseAt(playerIndex.get(kill[1]), deathTick) : null;
+      let dx = attacker ? last[3] - attacker.x : -Math.cos(MathUtils.degToRad(last[6]));
+      let dy = attacker ? last[4] - attacker.y : -Math.sin(MathUtils.degToRad(last[6]));
+      const length = Math.hypot(dx, dy) || 1;
+      dx /= length;
+      dy /= length;
+      player.corpse = { round, tick: deathTick, row: last, direction: [dx, dy] };
+    }
+    const { row, direction, tick: deathTick } = player.corpse;
+    const age = (tick - deathTick) / data.tickRate;
+    const buckle = MathUtils.clamp(age / .18, 0, 1);
+    const falling = MathUtils.clamp((age - .06) / FALL_SECONDS, 0, 1);
+    // Accelerating fall with a small bounce when the body hits the floor.
+    const bounce = falling >= 1 ? 0 : Math.max(0, Math.sin((falling - .82) / .18 * Math.PI)) * .08;
+    const angle = (Math.PI / 2) * (falling ** 2) - bounce;
+    root.position.set(row[3], row[4], row[5]);
+    heading.setFromAxisAngle(up, MathUtils.degToRad(row[6]));
+    fallAxis.set(-direction[1], direction[0], 0);
+    fallTurn.setFromAxisAngle(fallAxis, -angle);
+    root.quaternion.multiplyQuaternions(fallTurn, heading);
+    root.userData.duck = 1;
+    const amount = MathUtils.lerp(row[8], 1, buckle);
+    for (const mesh of morphs[side]) mesh.morphTargetInfluences[0] = amount;
+    hand.visible = false;
+    for (const outline of outlines) outline.visible = false;
+    return true;
+  }
+
+  /** Interpolated pose of one player at any tick of the current round (for effects and the view model). */
+  function poseAt(slot, atTick) {
+    const frames = round.frames;
+    const index = floorIndex(frames, atTick);
+    const frame = frames[index];
+    const row = frame?.[1].find(item => item[0] === slot && item[2] > 0);
+    if (!row) return null;
+    const next = frames[index + 1];
+    const following = next?.[1].find(item => item[0] === slot && item[2] > 0 && item[1] === row[1]);
+    const fraction = following ? MathUtils.clamp((atTick - frame[0]) / Math.max(1, next[0] - frame[0]), 0, 1) : 0;
+    const mix = column => following ? MathUtils.lerp(row[column], following[column], fraction) : row[column];
+    const yaw = following ? row[6] + angleDelta(row[6], following[6]) * fraction : row[6];
+    return {
+      x: mix(3), y: mix(4), z: mix(5), yaw: MathUtils.degToRad(yaw), pitch: MathUtils.degToRad(mix(7)),
+      duck: mix(8), weapon: row[9], zoom: row[12] ?? 0, punchPitch: row[13] ?? 0, punchYaw: row[14] ?? 0,
+    };
+  }
+
+  // Events for the first-person weapon. Playing forward collects everything between the last painted tick and
+  // the current one; any jump (seek, round change, new player) resets the view model instead.
+  let eventTick = null;
+  let eventSlot = null;
+  let eventRound = null;
+  let viewQueue = [];
+  let viewReset = true;
+  function collectViewEvents() {
+    const slot = selected && view === 'pov' ? selected.userData.slot : null;
+    const forward = eventTick !== null && eventRound === round && eventSlot === slot && tick >= eventTick &&
+      tick - eventTick < data.tickRate * 1.5;
+    if (!forward) {
+      viewQueue = [];
+      viewReset = true;
+    } else if (slot !== null && tick > eventTick) {
+      for (const [shotTick, shooter, weapon, silenced] of round.shots ?? []) {
+        if (shooter === slot && shotTick > eventTick && shotTick <= tick) {
+          viewQueue.push({ tick: shotTick, kind: 'shoot', weapon, silenced: !!silenced });
+        }
+      }
+      for (const [actionTick, actor, kind, detail] of round.actions ?? []) {
+        if (actor !== slot || actionTick <= eventTick || actionTick > tick) continue;
+        if (kind === 'reload') viewQueue.push({ tick: actionTick, kind: 'reload' });
+        else if (kind === 'equip') viewQueue.push({ tick: actionTick, kind: 'draw', weapon: detail });
+        else if (kind === 'plant') viewQueue.push({ tick: actionTick, kind: 'shoot', weapon: 'c4' });
+      }
+      viewQueue.sort((a, b) => a.tick - b.tick);
+    }
+    eventTick = tick;
+    eventSlot = slot;
+    eventRound = round;
+  }
+
+  let lastSpeedZ = 0;
+  /** What the view model and the first-person camera need this frame. */
+  function viewState() {
+    const slot = selected?.userData.slot;
+    const reset = viewReset;
+    const events = viewQueue;
+    viewReset = false;
+    viewQueue = [];
+    if (slot === undefined || !selected.userData.alive) return { reset, events, alive: false, blind: blindAt(slot) };
+    const span = 4;
+    const before = poseAt(slot, tick - span);
+    const after = poseAt(slot, tick + span);
+    let speed = 0;
+    let speedZ = 0;
+    if (before && after) {
+      const seconds = 2 * span / data.tickRate;
+      speed = Math.hypot(after.x - before.x, after.y - before.y) / seconds;
+      speedZ = (after.z - before.z) / seconds;
+      if (speed > 600) speed = 0; // teleport or respawn
+    }
+    const landed = lastSpeedZ < -160 && speedZ > -30;
+    const landingSpeed = lastSpeedZ;
+    lastSpeedZ = speedZ;
+    return {
+      reset, events, alive: true, speed, speedZ, landed, landingSpeed,
+      zoom: selected.userData.zoom ?? 0, punch: selected.userData.punch ?? [0, 0],
+      blind: blindAt(slot),
+    };
+  }
+
+  /** Flash blindness of a player: full white while more than ~2.5 s remain, then fading out. */
+  function blindAt(slot) {
+    if (slot === undefined || slot === null) return { amount: 0, start: null };
+    let amount = 0;
+    let start = null;
+    for (const [blindTick, victim, duration] of round.blinds ?? []) {
+      if (victim !== slot || blindTick > tick) continue;
+      const elapsed = (tick - blindTick) / data.tickRate;
+      const remaining = duration - elapsed;
+      if (remaining <= 0) continue;
+      const value = MathUtils.clamp(remaining / 2.5, 0, 1);
+      if (value > amount) {
+        amount = value;
+        start = blindTick;
+      }
+    }
+    return { amount, start };
+  }
+
   function pov() {
     if (!selected || view !== 'pov') return null;
-    if (selected.visible) {
+    if (selected.userData.alive) {
       return {
         x: selected.position.x, y: selected.position.y, z: selected.position.z,
         yaw: selected.rotation.z, pitch: selected.userData.pitch, duck: selected.userData.duck,
+        punch: selected.userData.punch ?? [0, 0],
       };
     }
     const slot = selected.userData.slot;
@@ -351,34 +539,62 @@ export function bindReplay(data, templates, controls, weaponLibrary) {
         rosterList.replaceChildren(...ordered.map(row => players[row[0]].button));
       }
     }
-    for (const [slot, side, hp, x, y, z, yaw, pitch, duck, weapon] of frame[1]) {
-      const { root, models, morphs, button } = players[slot];
-      root.visible = hp > 0;
+    const previous = round.frames[frameIndex - 1];
+    const after = round.frames[frameIndex + 2];
+    const aliveRow = (sample, slot, side) => sample?.[1].find(row => row[0] === slot && row[1] === side && row[2] > 0);
+    for (const row of frame[1]) {
+      const [slot, side, hp, x, y, z, yaw, pitch, duck, weapon] = row;
+      const player = players[slot];
+      const { root, models, morphs, button, hand } = player;
+      const alive = hp > 0;
+      root.userData.alive = alive;
       models[2].visible = side === 2;
       models[3].visible = side === 3;
       const team = side === 2 ? 'T' : 'CT';
-      const alive = String(root.visible);
       if (button.dataset.side !== team) button.dataset.side = team;
-      if (button.dataset.alive !== alive) button.dataset.alive = alive;
-      if (!root.visible) continue;
-      const following = next?.[1].find(row => row[0] === slot && row[1] === side && row[2] > 0);
+      if (button.dataset.alive !== String(alive)) button.dataset.alive = String(alive);
+      if (!alive) {
+        root.visible = poseCorpse(player, side);
+        continue;
+      }
+      root.visible = hand.visible = true;
+      for (const outline of player.outlines) outline.visible = xray;
+      const following = aliveRow(next, slot, side);
       let amount = duck;
       let lookPitch = pitch;
+      let lookYaw = yaw;
+      let punchPitch = row[13] ?? 0;
+      let punchYaw = row[14] ?? 0;
       if (following && next[0] - frame[0] <= data.sampleStep * 2 &&
           Math.hypot(x - following[3], y - following[4], z - following[5]) < 96) {
-        root.position.set(MathUtils.lerp(x, following[3], fraction), MathUtils.lerp(y, following[4], fraction),
-          MathUtils.lerp(z, following[5], fraction));
-        const difference = MathUtils.euclideanModulo(following[6] - yaw + 180, 360) - 180;
-        root.rotation.z = MathUtils.degToRad(yaw + difference * fraction);
-        amount = MathUtils.lerp(duck, following[8], fraction);
-        lookPitch = MathUtils.lerp(pitch, following[7], fraction);
+        const near = (sample, candidate) => candidate && Math.abs(sample[0] - frame[0]) <= data.sampleStep * 4 &&
+          Math.hypot(candidate[3] - x, candidate[4] - y, candidate[5] - z) < 192;
+        const before = aliveRow(previous, slot, side);
+        const later = aliveRow(after, slot, side);
+        const [p0, t0] = near(previous ?? frame, before) ? [before, previous[0]] : [row, frame[0]];
+        const [p3, t3] = near(after ?? next, later) ? [later, after[0]] : [following, next[0]];
+        const curve = index => hermite(p0[index], row[index], following[index], p3[index], t0, frame[0], next[0], t3, fraction);
+        root.position.set(curve(3), curve(4), curve(5));
+        // Angles: unwrap around the current yaw so the curve never spins the long way round.
+        const y0 = yaw + angleDelta(yaw, p0[6]);
+        const y2 = yaw + angleDelta(yaw, following[6]);
+        const y3 = y2 + angleDelta(following[6], p3[6]);
+        lookYaw = hermite(y0, yaw, y2, y3, t0, frame[0], next[0], t3, fraction);
+        lookPitch = MathUtils.clamp(curve(7), -89, 89);
+        amount = MathUtils.clamp(MathUtils.lerp(duck, following[8], fraction), 0, 1);
+        punchPitch = MathUtils.lerp(punchPitch, following[13] ?? 0, fraction);
+        punchYaw = MathUtils.lerp(punchYaw, following[14] ?? 0, fraction);
       } else {
         root.position.set(x, y, z);
-        root.rotation.z = MathUtils.degToRad(yaw);
       }
+      root.rotation.set(0, 0, MathUtils.degToRad(lookYaw));
       root.userData.duck = amount;
-      updateWeapon(players[slot], weapon, side, amount);
+      root.userData.punch = [punchPitch, punchYaw];
+      root.userData.zoom = row[12] ?? 0;
+      updateWeapon(player, weapon, side, amount);
       root.userData.pitch = MathUtils.degToRad(lookPitch);
+      // The third-person weapon follows where the player looks.
+      hand.rotation.y = root.userData.pitch * .85;
       for (const mesh of morphs[side]) mesh.morphTargetInfluences[0] = amount;
       const stance = amount >= .5 ? 'crouch' : 'stand';
       if (button.dataset.stance !== stance) button.dataset.stance = stance;
@@ -393,6 +609,7 @@ export function bindReplay(data, templates, controls, weaponLibrary) {
       seek.style.setProperty('--seek-progress', `${100 * (displayTick - matchStart) / matchDuration}%`);
     }
     paintHud();
+    collectViewEvents();
   }
 
   function showRound(index, requestedTick) {
@@ -599,8 +816,20 @@ export function bindReplay(data, templates, controls, weaponLibrary) {
     get following() { return selected; },
     get firstPerson() { return !!selected && view === 'pov'; },
     get viewWeapon() {
-      return selected?.visible && view === 'pov' ? players[selected.userData.slot].viewWeapon : null;
+      return selected?.userData.alive && view === 'pov' ? players[selected.userData.slot].viewWeapon : null;
     },
+    get viewWeaponId() {
+      return selected?.userData.alive && view === 'pov' ? players[selected.userData.slot].weaponId : null;
+    },
+    get round() { return round; },
+    get tick() { return tick; },
+    get tickRate() { return data.tickRate; },
+    get povSlot() { return selected && view === 'pov' && selected.userData.alive ? selected.userData.slot : null; },
+    get version() { return data.version; },
+    get timeScale() { return playing ? Number(speed.value) : 0; },
+    poseAt,
+    viewState,
+    collectViewEvents,
     pov,
     toggleView() { setView(view === 'pov' && selected ? 'follow' : 'pov'); },
     toggleXray,

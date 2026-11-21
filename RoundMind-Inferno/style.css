@@ -184,3 +184,16 @@ button:active:not(:disabled){scale:.96}
 @keyframes hud-feed-in{from{opacity:0;translate:16px 0}to{opacity:1;translate:0 0}}
 @media(max-width:650px){.spectating{--radar-size:clamp(104px,25vw,156px)}.timeline-actions{flex-wrap:wrap}.spectating #kill-feed{top:60px;right:6px;max-width:48vw}.spectating .kill-entry{gap:4px;padding:5px;font-size:10px}.kill-entry .weapon{font-size:9px}.match-side{min-width:37px}#round-clock{min-width:53px;font-size:20px}.spectating .right-rail>.controls{right:8px;bottom:130px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}button:active:not(:disabled){scale:1}[data-state=loading]::after{width:35%}}
+.viewmodel{display:grid;gap:6px;margin:0;padding:8px 10px;border:1px solid #ffffff1f;border-radius:6px}
+.viewmodel legend{font-size:12px;color:#e1dbc9;padding:0 4px}
+.viewmodel label{justify-content:space-between}
+/* Sniper scope: black surround, a lens with a darkened rim and thin full-screen cross lines, as in game. */
+.scope{position:fixed;inset:0;pointer-events:none;z-index:2}
+.scope-lens{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0,transparent calc(min(50vh,50vw) - 18px),#000c calc(min(50vh,50vw) - 2px),#000 min(50vh,50vw))}
+.scope::before,.scope::after{content:"";position:absolute;background:#000}
+.scope::before{left:0;right:0;top:50%;height:1px;transform:translateY(-.5px)}
+.scope::after{top:0;bottom:0;left:50%;width:1px;transform:translateX(-.5px)}
+body.scoped #crosshair{display:none}
+.kill-entry .headshot{display:inline-block;width:12px;height:12px;margin:0 2px;border:2px solid currentColor;border-radius:50%;position:relative;vertical-align:-2px;opacity:.9}
+.kill-entry .headshot::after{content:"";position:absolute;inset:2px;border-radius:50%;background:currentColor}
+.kill-entry .wallbang{font-size:10px;opacity:.8;margin:0 2px}

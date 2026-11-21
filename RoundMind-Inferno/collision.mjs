@@ -107,6 +107,63 @@ export class CollisionWorld {
     return floor;
   }
 
+  /**
+   * Nearest surface hit along a ray, walking the 64-unit grid cell by cell (3D DDA).
+   * Returns the hit distance, or Infinity when nothing is hit within maxDistance.
+   */
+  raycast(origin, direction, maxDistance = 8192) {
+    const ray = this.ray ??= new Ray();
+    ray.origin.copy(origin);
+    ray.direction.copy(direction).normalize();
+    const { x: dx, y: dy, z: dz } = ray.direction;
+    let cx = cell(origin.x), cy = cell(origin.y), cz = cell(origin.z);
+    const stepX = Math.sign(dx), stepY = Math.sign(dy), stepZ = Math.sign(dz);
+    const boundary = (start, delta, index, step) => delta === 0 ? Infinity :
+      (((step > 0 ? index + 1 : index) * cellSize) - start) / delta;
+    let tx = boundary(origin.x, dx, cx, stepX);
+    let ty = boundary(origin.y, dy, cy, stepY);
+    let tz = boundary(origin.z, dz, cz, stepZ);
+    const deltaX = dx ? cellSize / Math.abs(dx) : Infinity;
+    const deltaY = dy ? cellSize / Math.abs(dy) : Infinity;
+    const deltaZ = dz ? cellSize / Math.abs(dz) : Infinity;
+    const tested = this.tested ??= new Set();
+    tested.clear();
+    let best = Infinity;
+    const hit = this.hitPoint ??= new Vector3();
+    const test = index => {
+      if (tested.has(index)) return;
+      tested.add(index);
+      const { a, b, c } = this.triangle;
+      a.fromArray(this.vertices, this.indices[index] * 3);
+      b.fromArray(this.vertices, this.indices[index + 1] * 3);
+      c.fromArray(this.vertices, this.indices[index + 2] * 3);
+      if (ray.intersectTriangle(a, b, c, false, hit)) {
+        const distance = hit.distanceTo(origin);
+        if (distance < best) best = distance;
+      }
+    };
+    for (const index of this.wideTriangles) test(index);
+    let travelled = 0;
+    while (travelled <= Math.min(best, maxDistance)) {
+      for (const index of this.cells.get(key(cx, cy, cz)) ?? []) test(index);
+      // A hit inside the current cell cannot be beaten by a later cell.
+      if (best <= travelled) break;
+      if (tx <= ty && tx <= tz) { travelled = tx; tx += deltaX; cx += stepX; }
+      else if (ty <= tz) { travelled = ty; ty += deltaY; cy += stepY; }
+      else { travelled = tz; tz += deltaZ; cz += stepZ; }
+      if (best <= travelled) break;
+    }
+    return best <= maxDistance ? best : Infinity;
+  }
+
+  /** True when the straight segment between two points crosses a surface. */
+  blocked(from, to) {
+    const direction = this.segment ??= new Vector3();
+    direction.subVectors(to, from);
+    const length = direction.length();
+    return length > 0 && this.raycast(from, direction, length) < length;
+  }
+
   move(position, displacement, walk) {
     const steps = Math.max(1, Math.ceil(displacement.length() / 6));
     const step = displacement.clone().divideScalar(steps);

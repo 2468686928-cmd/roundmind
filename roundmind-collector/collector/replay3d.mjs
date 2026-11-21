@@ -4,6 +4,8 @@ import {OrbitControls} from '/vendor/three/OrbitControls.js';
 const SIDE_COLORS = {T: 0xffc75f, CT: 0x60caff};
 const RAY_COLORS = {clear: 0x54efa5, mixed: 0xffb75f, blocked: 0xff7f9e};
 const EYE_HEIGHT = 64;
+const CROUCH_DROP = 18; // eye height 46 when fully crouched
+const eyeHeight = duck => EYE_HEIGHT - CROUCH_DROP * (Number.isFinite(duck) ? duck : 0);
 
 function readMesh(buffer) {
   const header = new DataView(buffer);
@@ -220,15 +222,16 @@ export class Replay3D {
     if (mode === 'orbit') {
       if (changed) this.reset();
     } else if (focused) {
-      const [, , , x, y, z, yaw, pitch] = focused;
+      const [, , , x, y, z, yaw, pitch, , , duck] = focused;
+      const eye = eyeHeight(duck);
       if (mode === 'pov' && (!Number.isFinite(yaw) || !Number.isFinite(pitch))) {
         this.cameraAvailable = false;
       } else if (mode === 'pov') {
         const heading = THREE.MathUtils.degToRad(yaw);
         const tilt = THREE.MathUtils.degToRad(pitch);
-        this.camera.position.set(x, y, z + EYE_HEIGHT);
+        this.camera.position.set(x, y, z + eye);
         this.camera.lookAt(x + Math.cos(heading) * Math.cos(tilt) * 100,
-          y + Math.sin(heading) * Math.cos(tilt) * 100, z + EYE_HEIGHT - Math.sin(tilt) * 100);
+          y + Math.sin(heading) * Math.cos(tilt) * 100, z + eye - Math.sin(tilt) * 100);
       } else {
         this.camera.position.set(x + 120, y - 180, z + 160);
         this.camera.lookAt(x, y, z + 42);
