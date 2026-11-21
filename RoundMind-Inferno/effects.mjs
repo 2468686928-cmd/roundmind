@@ -338,6 +338,14 @@ export class EffectsSystem {
         this.drawDecoy(x, y, z, start, end, tick, rate, lightQueue);
       }
     }
+    // Build upcoming smoke volumes ahead of time, one per frame, so a smoke never stalls the frame it pops.
+    for (const [kind, start, , x, y, z, , id] of effects) {
+      if (kind !== 'smoke' || start <= tick || start - tick > 3 * rate) continue;
+      const key = `${round.number}:${id ?? Math.round(start * 7 + x)}:${start}`;
+      if (this.smoke.volumes.has(key) || !this.world) continue;
+      this.smoke.volume(key, x, y, z);
+      break;
+    }
     for (const [key, fire] of this.fires) {
       fire.mesh.visible = activeFires.has(key);
       if (!fire.mesh.visible && this.fires.size > 12) {
