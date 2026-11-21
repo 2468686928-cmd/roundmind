@@ -21,6 +21,15 @@ def write_mesh(path, bottom, top):
                      + struct.pack('<6I', 0, 1, 2, 0, 2, 3))
 
 
+BUNDLED = Path(__file__).resolve().parents[1] / 'data'
+# The release map assets and demo validation live in the local, untracked data folder.
+needs_bundled_assets = pytest.mark.skipif(
+    not (BUNDLED / 'geometry-assets' / '2000939' / 'manifest.json').is_file()
+    or not (BUNDLED / 'validation' / 'demo-validation.json').is_file(),
+    reason='bundled map assets / demo validation are not present in this checkout')
+
+
+@needs_bundled_assets
 def test_bundled_map_assets_match_the_release_manifest(monkeypatch):
     monkeypatch.delenv('ROUNDMIND_GEOMETRY', raising=False)
     monkeypatch.delenv('ROUNDMIND_MAPS', raising=False)
@@ -36,6 +45,7 @@ def test_bundled_map_assets_match_the_release_manifest(monkeypatch):
     assert radar_maps - available == {'rush_001'}
 
 
+@needs_bundled_assets
 def test_map_capabilities_separate_assets_from_demo_validation(monkeypatch):
     for name, folder in [('ROUNDMIND_MAPS', 'map-assets'), ('ROUNDMIND_GEOMETRY', 'geometry-assets')]:
         monkeypatch.setenv(name, str(analysis_web.PROJECT / 'data' / folder / '2000939'))
@@ -50,6 +60,7 @@ def test_map_capabilities_separate_assets_from_demo_validation(monkeypatch):
     assert maps['rush_001']['geometry'] and not maps['rush_001']['radar']
 
 
+@needs_bundled_assets
 def test_map_capabilities_discover_configured_maps(monkeypatch, tmp_path):
     monkeypatch.setenv('ROUNDMIND_MAPS', str(tmp_path))
     monkeypatch.setenv('ROUNDMIND_GEOMETRY', str(tmp_path))

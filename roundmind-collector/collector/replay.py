@@ -15,9 +15,15 @@ from .demo import SIDES, _number, player_id
 
 SAMPLE_STEP = 8
 TICK_RATE = 64
-REPLAY_VERSION = 1
-STATE_FIELDS = ('id', 'side', 'alive', 'x', 'y', 'z', 'yaw', 'pitch', 'hp', 'weapon')
-TICK_FIELDS = ['team_num', 'is_alive', 'X', 'Y', 'Z', 'yaw', 'pitch', 'health', 'active_weapon_name']
+# v2 adds the crouch amount, so the reconstructed view sits at the real eye height (64 standing, 46 crouched).
+REPLAY_VERSION = 2
+STATE_FIELDS = ('id', 'side', 'alive', 'x', 'y', 'z', 'yaw', 'pitch', 'hp', 'weapon', 'duck')
+TICK_FIELDS = ['team_num', 'is_alive', 'X', 'Y', 'Z', 'yaw', 'pitch', 'health', 'active_weapon_name', 'duck_amount']
+
+
+def _crouch(value):
+    value = _number(value)
+    return None if value is None else round(min(1.0, max(0.0, value)), 3)
 
 
 def replay_path(cache, digest):
@@ -77,7 +83,7 @@ def _round_payloads(path, match):
         players = {}
         for tick, rows in groupby(round_rows, key=lambda row: row[0]):
             states = {}
-            for _, steamid, name, team, alive, x, y, z, yaw, pitch, hp, weapon in rows:
+            for _, steamid, name, team, alive, x, y, z, yaw, pitch, hp, weapon, duck in rows:
                 steamid = player_id(str(steamid)) if isinstance(steamid, int) else None
                 side = SIDES.get(team)
                 if steamid is None or side is None:
@@ -88,7 +94,8 @@ def _round_payloads(path, match):
                 states[steamid] = [steamid, side, bool(alive), *position,
                                    _number(yaw) if alive else None, _number(pitch) if alive else None,
                                    int(health) if health is not None else None,
-                                   weapon if alive and isinstance(weapon, str) else None]
+                                   weapon if alive and isinstance(weapon, str) else None,
+                                   _crouch(duck) if alive else None]
             if states:
                 frames.append([tick, list(states.values())])
         if frames:

@@ -10,7 +10,7 @@ import socket
 import sqlite3
 import time
 import uuid
-from contextlib import contextmanager
+from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -22,7 +22,12 @@ TOKEN = os.getenv('COLLECTOR_TOKEN', '')
 ALLOWED_HOSTS = {x.strip().lower() for x in os.getenv('ALLOWED_DOWNLOAD_HOSTS', '').split(',') if x.strip()}
 LEASE_SECONDS = int(os.getenv('LEASE_SECONDS', '3600'))
 MAX_ATTEMPTS = int(os.getenv('MAX_ATTEMPTS', '3'))
-app = FastAPI(title='RoundMind Data Collector', version='0.1.0', docs_url=None, redoc_url=None)
+@asynccontextmanager
+async def lifespan(_app):
+    init_db()
+    yield
+
+app = FastAPI(title='RoundMind Data Collector', version='0.1.0', docs_url=None, redoc_url=None, lifespan=lifespan)
 
 @contextmanager
 def connect():
@@ -50,10 +55,6 @@ def init_db():
         );
         CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status, leased_until);
         ''')
-
-@app.on_event('startup')
-def startup():
-    init_db()
 
 def auth(authorization: str | None = Header(default=None)):
     if not TOKEN:
