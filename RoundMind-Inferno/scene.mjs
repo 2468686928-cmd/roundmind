@@ -3,6 +3,9 @@ import { CollisionWorld, decodeMesh } from './collision.mjs';
 import { loadOfficialMap } from './official-map.mjs';
 import { bindReplay } from './replay.mjs';
 import { loadWeaponLibrary } from './weapons.mjs';
+import { ViewModel, DEFAULT_VIEW, verticalFov } from './viewmodel.mjs';
+import { EffectsSystem } from './effects.mjs';
+import { Compositor } from './compositor.mjs';
 
 const view = document.querySelector('#view');
 const assetStatus = document.querySelector('#asset');
@@ -15,6 +18,9 @@ const openDemo = document.querySelector('#open-demo');
 const sampleDemo = document.querySelector('#sample-demo');
 const demoStatus = document.querySelector('#demo-status');
 const spawnButtons = [...document.querySelectorAll('[data-spawn]')];
+const scope = document.querySelector('#scope');
+const trailsToggle = document.querySelector('#grenade-trails');
+let inspectRequested = false;
 const modeButtons = [...document.querySelectorAll('[data-mode]')];
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xaab9c3);
@@ -39,6 +45,39 @@ let fallSpeed = 0;
 let grounded = false;
 let drag = null;
 let lastFrame;
+
+// Scope zoom per weapon: horizontal FOV at 4:3 for each zoom level, from the game's weapon definitions.
+const ZOOM_LEVELS = [
+  [/awp/, [90, 40, 10]],
+  [/ssg08|scar20|g3sg1/, [90, 40, 15]],
+  [/aug|sg556/, [90, 45]],
+];
+const SNIPER = /awp|ssg08|scar20|g3sg1/;
+
+function scopedFov(weaponId, level) {
+  if (!weaponId || !level) return 90;
+  const entry = ZOOM_LEVELS.find(([pattern]) => pattern.test(weaponId));
+  return entry ? entry[1][Math.min(level, entry[1].length - 1)] : 90;
+}
+
+function isSniper(weaponId) {
+  return !!weaponId && SNIPER.test(weaponId);
+}
+
+/** Screen shake from HE grenades and the C4 near the first-person player. */
+function explosionShake(replay, pose) {
+  const round = replay.round;
+  const rate = replay.tickRate;
+  let amount = 0;
+  for (const [kind, start, , x, y, z] of round.effects ?? []) {
+    if (kind !== 'he' || replay.tick < start) continue;
+    const age = (replay.tick - start) / rate;
+    if (age > .8) continue;
+    const distance = Math.hypot(pose.x - x, pose.y - y, pose.z - z);
+    if (distance < 900) amount = Math.max(amount, (1 - distance / 900) * (1 - age / .8) * 3);
+  }
+  return amount;
+}
 
 function setStatus(element, text, state = 'ready') {
   element.textContent = text;
@@ -173,26 +212,51 @@ async function setup() {
   const canvas = renderer.domElement;
   const povScene = new THREE.Scene();
   const povCamera = new THREE.PerspectiveCamera(68, 1, .18, 150);
-  const povMount = new THREE.Group();
-  const sourceFrame = new THREE.Group();
-  sourceFrame.quaternion.setFromRotationMatrix(new THREE.Matrix4().set(
-    0, -1, 0, 0,
-    0, 0, 1, 0,
-    -1, 0, 0, 0,
-    0, 0, 0, 1,
-  ));
-  povMount.add(sourceFrame);
-  povScene.add(povMount, new THREE.HemisphereLight(0xf7faff, 0xb6a38c, 2.8));
+  const povHemisphere = new THREE.HemisphereLight(0xf7faff, 0xb6a38c, 2.8);
   const weaponKey = new THREE.DirectionalLight(0xffefe0, 2);
   weaponKey.position.set(-4, 6, -3);
-  povScene.add(weaponKey);
-  let displayedWeapon = null;
+  povScene.add(povHemisphere, weaponKey);
+  const viewModel = new ViewModel(povScene, povCamera);
+  // viewmodel_fov and viewmodel_offset_x/y/z, remembered per browser like the game's config.
+  let savedView = {};
+  try {
+    savedView = JSON.parse(localStorage.getItem('roundmind.viewmodel') ?? '{}') ?? {};
+  } catch {
+    savedView = {};
+  }
+  for (const [key, limits] of Object.entries({ fov: [54, 68], x: [-2, 2.5], y: [-2, 2], z: [-2, 2] })) {
+    const input = document.querySelector(`#vm-${key}`);
+    const output = document.querySelector(`#vm-${key}-value`);
+    if (!input) continue;
+    const stored = Number(savedView[key]);
+    const value = Number.isFinite(stored) ? THREE.MathUtils.clamp(stored, ...limits) : DEFAULT_VIEW[key];
+    input.value = String(value);
+    viewModel.settings[key] = value;
+    if (output) output.value = String(value);
+    input.addEventListener('input', () => {
+      viewModel.settings[key] = Number(input.value);
+      if (output) output.value = input.value;
+      try {
+        localStorage.setItem('roundmind.viewmodel', JSON.stringify(viewModel.settings));
+      } catch {
+        // Storage can be unavailable (private mode, file://); the setting still applies to this session.
+      }
+    });
+  }
+  trailsToggle.addEventListener('change', () => {
+    if (effects) effects.showTrails = trailsToggle.checked;
+  });
+  const compositor = new Compositor(renderer);
+  let effects = null;
+  let flashStart = null;
+  let shake = 0;
   const resize = () => {
     camera.aspect = view.clientWidth / Math.max(1, view.clientHeight);
     camera.updateProjectionMatrix();
     povCamera.aspect = camera.aspect;
     povCamera.updateProjectionMatrix();
     renderer.setSize(view.clientWidth, view.clientHeight, false);
+    compositor.setSize(renderer);
   };
   window.addEventListener('resize', resize);
   resize();
@@ -266,6 +330,7 @@ async function setup() {
       }
       scene.remove(level, players);
       world = newWorld;
+      effects?.setWorld(world);
       spawns = groundedSpawns;
       level = imported.group;
       players = makePlayers(spawns, imported.characters);
@@ -310,12 +375,21 @@ async function setup() {
           console.warn(error.message);
         }
       }
+      if (effects) {
+        scene.remove(effects.group);
+        effects.dispose();
+      }
+      effects = new EffectsSystem(weaponLibrary);
+      effects.setWorld(world);
+      effects.showTrails = trailsToggle.checked;
+      scene.add(effects.group);
       replay = bindReplay(data, templates, {
         enterFollow() {
           if (document.pointerLockElement === canvas) document.exitPointerLock();
           keys.clear();
         },
         leaveFollow,
+        resolveWeapon: (name, side) => viewModel.resolve(name, side),
       }, weaponLibrary);
       scene.add(replay.group);
       players.visible = false;
@@ -324,7 +398,8 @@ async function setup() {
         ? `${data.patch[0]}.${data.patch.slice(1, 3)}.${data.patch[3]}.${data.patch[4]}` : data.patch;
       setStatus(demoStatus, `${data.name} · ${data.rounds.length} 回合` +
         (data.patch && data.patch !== '14197' ? ` · 录像补丁 ${readable}，地图补丁 1.41.9.7` : '') +
-        (weaponLibrary ? '' : ' · 武器模型库暂不可用'));
+        (weaponLibrary ? '' : ' · 武器模型库暂不可用') +
+        (data.version < 3 ? ' · 此录像数据为旧版，没有道具与开火特效；重新导入 .dem 即可生成' : ''));
     } catch (error) {
       setStatus(demoStatus, `加载录像失败 · ${error.message}`, 'error');
     } finally {
@@ -399,6 +474,10 @@ async function setup() {
       replay.seekBy(event.code === 'ArrowLeft' ? -5 : 5);
       return;
     }
+    if (replay && !event.repeat && event.code === 'KeyF') {
+      inspectRequested = true;
+      return;
+    }
     if (replay && !event.repeat && (event.code === 'KeyV' || event.code === 'KeyX')) {
       if (event.code === 'KeyV') replay.toggleView();
       else replay.toggleXray();
@@ -458,6 +537,7 @@ async function setup() {
       if (Math.abs(next - pixelRatio) > .01) {
         pixelRatio = next;
         renderer.setPixelRatio(pixelRatio);
+        compositor.setSize(renderer);
       }
     }
     const verticalLook = mode === 'fly' ? pitch : 0;
@@ -477,7 +557,11 @@ async function setup() {
     }
     const followed = replay?.following;
     const firstPerson = replay?.firstPerson;
-    const fov = firstPerson ? 73.74 : 68;
+    const state = replay ? replay.viewState() : null;
+    const weaponId = firstPerson && state?.alive ? replay.viewWeaponId : null;
+    const zoomLevel = firstPerson && state?.alive ? state.zoom : 0;
+    const zoomFov = scopedFov(weaponId, zoomLevel);
+    const fov = firstPerson ? verticalFov(zoomFov) : 68;
     if (camera.fov !== fov) {
       camera.fov = fov;
       camera.updateProjectionMatrix();
@@ -497,11 +581,21 @@ async function setup() {
       const pose = replay.pov();
       if (pose) {
         camera.position.set(pose.x, pose.y, pose.z + 64 - 18 * pose.duck);
-        const pitch = THREE.MathUtils.clamp(pose.pitch, -1.553, 1.553);
-        forward.set(Math.cos(pose.yaw) * Math.cos(pitch), Math.sin(pose.yaw) * Math.cos(pitch), -Math.sin(pitch));
+        // The camera shows the eye angles plus the view-kick share of the recoil
+        // (aim punch × weapon_recoil_scale 2 × view_recoil_tracking 0.45).
+        const [punchPitch, punchYaw] = pose.punch ?? [0, 0];
+        const lookPitch = THREE.MathUtils.clamp(pose.pitch + THREE.MathUtils.degToRad(punchPitch * .9), -1.553, 1.553);
+        const lookYaw = pose.yaw + THREE.MathUtils.degToRad(punchYaw * .9);
+        forward.set(Math.cos(lookYaw) * Math.cos(lookPitch), Math.sin(lookYaw) * Math.cos(lookPitch), -Math.sin(lookPitch));
         camera.lookAt(target.copy(camera.position).add(forward));
+        // Explosions nearby shake the view.
+        shake = Math.max(shake * Math.exp(-elapsed * 9), explosionShake(replay, pose));
+        if (shake > .01) {
+          camera.rotateZ((Math.random() - .5) * .012 * shake);
+          camera.rotateX((Math.random() - .5) * .012 * shake);
+        }
       }
-    } else if (followed.visible) {
+    } else if (followed.visible && followed.userData.alive !== false) {
       if (lastFollowed !== followed || lastFollowPosition.distanceToSquared(followed.position) > 160 ** 2) {
         followHeading = followed.rotation.z;
       } else {
@@ -524,36 +618,64 @@ async function setup() {
     const viewPosition = followed ? camera.position : position;
     const xyz = `X ${viewPosition.x.toFixed(0)}  Y ${viewPosition.y.toFixed(0)}  Z ${viewPosition.z.toFixed(0)}`;
     if (coordinate.value !== xyz) coordinate.value = xyz;
-    const hideSelf = firstPerson && followed?.visible;
+    camera.updateMatrixWorld();
+
+    let smokeActive = false;
+    if (effects && replay) {
+      smokeActive = effects.update(replay.round, replay.tick, replay.tickRate, camera, replay, now / 1000);
+    }
+    const hideSelf = firstPerson && followed?.visible && followed.userData.alive;
     if (hideSelf) followed.visible = false;
     try {
-      renderer.render(scene, camera);
+      compositor.renderScene(renderer, scene, camera);
     } finally {
       if (hideSelf) followed.visible = true;
     }
-    const model = replay?.viewWeapon ?? null;
-    if (model !== displayedWeapon) {
-      displayedWeapon = model;
-      sourceFrame.clear();
-      if (model) {
-        if (model.arms) {
-          model.arms.scale.setScalar(.46);
-          model.arms.position.set(-2.5, -22, -9);
-          model.arms.traverse(part => {
-            if (part.isMesh) part.renderOrder = 999;
-          });
-          sourceFrame.add(model.arms);
-        }
-        const viewWeapon = model.weapon;
-        sourceFrame.add(viewWeapon);
-        const category = viewWeapon.userData.category;
-        if (category === 'pistol') povMount.position.set(3.1, -5.4, -8.5);
-        else if (category === 'knife') povMount.position.set(4.5, -8.8, -10);
-        else if (category === 'grenade') povMount.position.set(4.5, -5.6, -9.5);
-        else povMount.position.set(4.6, -7.0, -18);
+    if (smokeActive) compositor.renderSmoke(renderer, effects.smoke, camera);
+
+    // Flashbang: burn in the frame at the moment of the flash, then fade white and afterimage together.
+    const blind = firstPerson ? state?.blind : null;
+    if (blind?.amount > 0 && blind.start !== flashStart) {
+      flashStart = blind.start;
+      compositor.captureAfterimage(renderer);
+    }
+    if (!blind?.amount) flashStart = null;
+    const white = blind?.amount ? Math.min(1, blind.amount * 1.15) ** .8 : 0;
+    compositor.present(renderer, { smoke: smokeActive, white, after: blind?.amount ? Math.min(.85, blind.amount) : 0 });
+
+    // First-person weapon.
+    const scoped = isSniper(weaponId) && zoomLevel > 0;
+    scope.hidden = !scoped;
+    document.body.classList.toggle('scoped', scoped);
+    if (firstPerson && state?.alive && weaponId) {
+      viewModel.setWeapon(weaponId, replay.viewWeapon);
+    } else {
+      viewModel.setWeapon(null);
+    }
+    if (state) {
+      if (state.reset) viewModel.reset();
+      for (const event of state.events) {
+        if (event.kind === 'shoot') viewModel.trigger('shoot', { silenced: event.silenced });
+        else if (event.kind === 'reload') viewModel.trigger('reload');
       }
     }
-    if (displayedWeapon) {
+    if (inspectRequested) {
+      viewModel.trigger('inspect');
+      inspectRequested = false;
+    }
+    // The view model follows playback speed and freezes while paused, except a manual inspect (F).
+    const inspecting = viewModel.rig?.currentRole === 'inspect';
+    const animationTime = Math.min(frameTime, .1) * (inspecting && !replay?.timeScale ? 1 : replay?.timeScale ?? 1);
+    viewModel.update(animationTime, {
+      speed: state?.speed ?? 0, landed: !!state?.landed, landingSpeed: state?.landingSpeed,
+      yaw: Math.atan2(forward.y, forward.x), pitch: Math.asin(THREE.MathUtils.clamp(forward.z, -1, 1)),
+      hidden: scoped,
+    });
+    if (viewModel.root.visible) {
+      if (povCamera.fov !== viewModel.fov) {
+        povCamera.fov = viewModel.fov;
+        povCamera.updateProjectionMatrix();
+      }
       const autoClear = renderer.autoClear;
       renderer.autoClear = false;
       try {
@@ -567,6 +689,10 @@ async function setup() {
     window.requestAnimationFrame(frame);
   }
 
+  if (new URLSearchParams(location.search).has('debug')) {
+    // Test hook for automated checks; not used by the page itself.
+    window.roundmindDebug = { get replay() { return replay; }, get effects() { return effects; }, viewModel, camera };
+  }
   showHelp();
   teleport('T');
   window.requestAnimationFrame(frame);

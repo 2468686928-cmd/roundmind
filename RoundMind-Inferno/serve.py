@@ -35,12 +35,14 @@ class ViewerHandler(http.server.SimpleHTTPRequestHandler):
         **http.server.SimpleHTTPRequestHandler.extensions_map,
         ".rmin": "application/octet-stream",
         ".rmwp": "application/octet-stream",
+        ".glb": "model/gltf-binary",
     }
 
     def send_head(self):
         path = urlsplit(self.path).path
         weapon_asset = re.fullmatch(r"/assets/weapons/(catalog\.json|[a-z0-9_]+\.rmwp)", path)
-        if path not in PUBLIC and not weapon_asset:
+        viewmodel_asset = re.fullmatch(r"/assets/viewmodels/(catalog\.json|[a-z0-9_]+\.glb)", path)
+        if path not in PUBLIC and not weapon_asset and not viewmodel_asset:
             self.send_error(404)
             return None
         if path == "/":

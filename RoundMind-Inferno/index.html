@@ -44,6 +44,14 @@
     <label><input id="collision" type="checkbox" checked disabled> 地图碰撞</label>
     <label class="brightness">鼠标速度 <input id="look-speed" type="range" min="25" max="100" value="50" aria-label="鼠标速度"><output id="look-speed-value">50%</output></label>
     <label class="brightness">光照 <input id="brightness" type="range" min="85" max="160" value="122" aria-label="光照亮度"><output id="brightness-value">122%</output></label>
+    <fieldset class="viewmodel" aria-label="持枪视角">
+      <legend>持枪视角 <small>viewmodel</small></legend>
+      <label class="brightness">FOV <input id="vm-fov" type="range" min="54" max="68" step="1" value="68" aria-label="viewmodel_fov"><output id="vm-fov-value">68</output></label>
+      <label class="brightness">左右 <input id="vm-x" type="range" min="-2" max="2.5" step=".5" value="2.5" aria-label="viewmodel_offset_x"><output id="vm-x-value">2.5</output></label>
+      <label class="brightness">前后 <input id="vm-y" type="range" min="-2" max="2" step=".5" value="0" aria-label="viewmodel_offset_y"><output id="vm-y-value">0</output></label>
+      <label class="brightness">上下 <input id="vm-z" type="range" min="-2" max="2" step=".5" value="-1.5" aria-label="viewmodel_offset_z"><output id="vm-z-value">-1.5</output></label>
+    </fieldset>
+    <label><input id="grenade-trails" type="checkbox"> 道具飞行轨迹</label>
     <output id="position" aria-label="世界坐标"></output>
   </aside>
   <aside class="panel radar" id="radar" aria-label="小地图" hidden>
@@ -82,6 +90,7 @@
     <p id="pov-status" hidden></p>
   </section>
   <div id="crosshair" aria-hidden="true"></div>
+  <div id="scope" class="scope" aria-hidden="true" hidden><div class="scope-lens"></div></div>
   <footer class="panel help" id="help"></footer>
   <script type="module" src="scene.mjs"></script>
 </body>
