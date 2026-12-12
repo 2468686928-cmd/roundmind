@@ -6,6 +6,10 @@ RoundMind 读 CS2 的 `.dem` 录像，找出回合里最要命的时刻：首位
 
 想自己先判断再看答案，也可以切到训练模式：只给你那名选手当时有理由知道的事，你先选，再揭晓。
 
+[![RoundMind 宣传片](promo/poster.jpg)](promo/RoundMind-promo.mp4)
+
+宣传片 56 秒：[promo/RoundMind-promo.mp4](promo/RoundMind-promo.mp4)。画面用 Blender 渲染，配音是 Kokoro 开源模型的合成声音，配乐由 [promo/music.py](promo/music.py) 用代码合成。
+
 它不替选手编内心戏，不猜队内语音，也不拿回合输赢给决定打分。
 
 ```text
@@ -38,7 +42,7 @@ python -u roundmind-collector/awareness.py --mine 我的比赛.dem 职业1.dem �
 - **我的画像**：按地图、阵营、触发条件汇总，你和配上的职业时刻各自留守了几次、6 秒移动的中位数、有队友同区的次数、受闪的次数。每组都标样本数。
 - **不评对错**：样本很少，只描述这几份录像，不代表职业的普遍做法。页面只写“你留在原地，三个相似的职业时刻里有两个换了区域”这类记录。
 
-实测：一份 9 回合的路人 Mirage 录像对 B8 × Vitality 的 Mirage，110 个时刻里 102 个配上了职业局面。
+实测：一份 9 回合的路人 Mirage 录像，对两份职业 Mirage（B8 × Vitality、9z × PARIVISION），110 个时刻里 108 个配上了职业局面。
 
 ## 视角影响与训练：这一版新做的
 
@@ -106,10 +110,11 @@ python -m pytest roundmind-collector/tests/test_pov.py
 ### 已知的边界
 
 - **受闪事件不是每份录像都有。** B8 × Vitality 的 Mirage 录像有 89 次闪光爆开，却没有任何 `player_blind` 事件，这是录制差异，不是解析遗漏。此时改读逐帧属性 `flash_duration`。在同时带事件的 Inferno 录像上，这样推出的 291 条与事件逐条一致。报告里会标明来源。
-- **烟雾遮挡目前只有 Inferno。** Mirage 和 Nuke 没有碰撞网格，一律显示无法核实。
+- **烟雾遮挡和雷达底图支持 Inferno、Mirage、Dust2、Nuke。** 碰撞网格在 `RoundMind-Inferno/assets/de_*.mesh`。其他地图没有网格，显示无法核实。Nuke 只接了上层雷达图。
 - **消散期偏保守。** 离线估算用平均噪声代替查看器里的动态噪声，烟快散的时候会算得比画面更不透明。看阶段和受影响占比，别只看中心透射率。
 - **没计入** HE 炸洞、子弹穿烟、开镜视场。遮挡用碰撞网格，栏杆和薄物件上可能与渲染画面不同。
-- **RED Canids × 9z（Nuke）和 MOUZ NXT × Ursa（Mirage）** 两份录像这一轮没有取到，四份样本合计的 82 回合、276 个暂停、930 张卡尚未整体复核。已复核的是 Inferno 的 23 回合 295 张卡和 Mirage 的 18 回合 185 张卡。
+- **RED Canids × 9z（Nuke）和 MOUZ NXT × Ursa（Mirage）** 两份录像没有取到（HLTV 的人机验证需要本人操作），原来四份样本合计的 82 回合、276 个暂停、930 张卡尚未整体复核。这一轮实际跑过的是五份职业录像：9z × PARIVISION 的 Mirage、Inferno、Dust2，B8 × Vitality 的 Mirage、Dust2。
+- **官方贴图包不入库。** `RoundMind-Inferno/assets/Inferno.rmin`（约 300 MB）要单独取，放好后在查看器地址后加 `official=1`。没有它时查看器显示碰撞网格预览。
 - **精选题从 13 道变成 15 道。** 新增 R14 的 Jame 和 xiELO 两道。R9 Jame 那道换了问法。
 
 ---

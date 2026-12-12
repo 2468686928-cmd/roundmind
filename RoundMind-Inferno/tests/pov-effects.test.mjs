@@ -129,8 +129,8 @@ test('缺地图 / 缺姿态 / 已阵亡 一律返回 unknown，不填 0', () => 
   expectUnknown({ eye: null }, 'no_pose');
   expectUnknown({ yaw: undefined }, 'no_pose');
   expectUnknown({ pitch: NaN }, 'no_pose');
-  assert.equal(worldForMap('de_mirage').world, null);
-  assert.match(worldForMap('de_mirage').reason, /无法核实场景遮挡/);
+  assert.equal(worldForMap('de_ancient').world, null);
+  assert.match(worldForMap('de_ancient').reason, /无法核实场景遮挡/);
 });
 
 test('meta 记录了角度单位、视场、宽高比、采样数与阈值', () => {
@@ -355,7 +355,7 @@ test('pov-cli：一次进程批量处理，缺图 / 阵亡 / 缺受闪数据各�
   assert.equal(dead.blindRecentlyEnded.status, 'no_record');
   assert.deepEqual([self.blind.active, self.blind.sameTick], [true, true]);
 
-  const mirage = run({ map: 'de_mirage', queries: [{ ...query, id: 'm' }] });
+  const mirage = run({ map: 'de_ancient', queries: [{ ...query, id: 'm' }] });
   assert.equal(mirage.body.mapStatus.available, false);
   assert.deepEqual([mirage.body.results[0].view.status, mirage.body.results[0].view.reason], ['unknown', 'no_map_mesh']);
   assert.match(mirage.body.results[0].view.detail, /无法核实场景遮挡/);

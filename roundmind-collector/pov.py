@@ -27,7 +27,7 @@ OFFSETS = (-3, -1, 0, 1, 2, 3)  # 秒，相对暂停时刻
 TRAIL = tuple(range(-6, 1))  # 半秒一格，近 3 秒
 AFTER = tuple(range(1, 7))  # 答后：本人之后 6 秒的整秒位置
 ENGINE = Path(__file__).resolve().parent.parent / "RoundMind-Inferno" / "pov-cli.mjs"
-RADARS = {"de_inferno": "inferno"}
+RADARS = {"de_inferno": "inferno", "de_mirage": "mirage", "de_nuke": "nuke", "de_dust2": "dust2"}
 FIELDS = ["team_num", "is_alive", "X", "Y", "Z", "yaw", "pitch", "duck_amount"]
 
 

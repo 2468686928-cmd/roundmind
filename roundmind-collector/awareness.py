@@ -1223,6 +1223,8 @@ def main():
     )
     args = parser.parse_args()
     use_picker = not args.demos and not args.mine
+    if not use_picker and (args.output or Path("RoundMind-Team.html")).exists():
+        parser.error("该文件已存在，请用 -o 指定新的文件名")
     own_files = {path.resolve() for path in args.mine}
     args.demos = [*args.demos, *args.mine]
     if use_picker:

@@ -60,7 +60,12 @@ export const DEFAULT_ASPECT = 16 / 9;
 export const DEFAULT_GRID = Object.freeze({ cols: 15, rows: 9 });
 export const DEFAULT_THRESHOLDS = Object.freeze({ affected: 0.5, blocked: 0.1 });
 
-const MESH_FILES = { de_inferno: 'assets/de_inferno.mesh' };
+const MESH_FILES = {
+  de_inferno: 'assets/de_inferno.mesh',
+  de_mirage: 'assets/de_mirage.mesh',
+  de_nuke: 'assets/de_nuke.mesh',
+  de_dust2: 'assets/de_dust2.mesh',
+};
 
 // ---- 地图 ---------------------------------------------------------------------------------------
 
