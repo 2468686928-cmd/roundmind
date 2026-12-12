@@ -17,6 +17,7 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
+import pov
 from collector.demo import parse_demo
 from collector.replay import TICK_RATE as HZ
 from demoparser2 import DemoParser
@@ -330,8 +331,8 @@ FOCUS = {
         "我身边还有一名队友，公寓也有人。另一边刚少了 HObbit，xiELO 还在 B 点。可以考虑往回走，但还缺对方人数的消息。注意，Jame 在通知前半秒已经移动了约 65 个单位，不能说是这条通知让他起步的。",
     ),
     ("9z × PARIVISION", 83545, "Jame"): (
-        "还是我在 A 点，还是 HObbit 阵亡。队友的位置变了，我要照搬上次的选择吗？",
-        "这次 xiELO 还在香蕉道，另两名队友分处大坑和中路上段。我能先等他更新消息吗？六个整秒采样都在 A 点，首尾相差约 119 个单位。留在这个区域也可以一直在调整位置。两局的差异值得追问，不能据此断定原因。",
+        "我从雷达上看到 xiELO 还在香蕉道。如果接下来几秒没有新消息，我要继续按原来的节奏走，还是先确认他能不能接上？哪一条新信息会让我改变选择？",
+        "从你当时看到的雷达，只能确认 xiELO 还在香蕉道。切到他的记录，这一刻他的受闪区间估计还剩约 1.06 秒（tick 83358 起，记录时长 3.976 秒）。他能不能看清、有没有开口，都不能从这条记录确定。Jame 本回合到这一刻没有受闪记录。记录显示，之后六个整秒采样 Jame 都在 A 点，首尾相差约 119 个单位；xiELO 约在 +3.13 秒回到 B。可能的解释是 Jame 在等香蕉道那一侧的新消息。替代解释是他刚完成上一轮换位，本来就该守在 A。现有数据没有语音，分不出是哪一种。这是复盘推演，不是 Jame 的原话。",
     ),
     ("MOUZ NXT × Ursa", 106432, "ay0k"): (
         "刚才和我同在公寓的队友倒了。我们还剩四人，我要马上接着走吗？",
@@ -718,6 +719,99 @@ NEW = {
         "当时未见己方未结束的烟雾记录，仍然无法推出每个人的画面都清晰。",
     ),
 }
+NEW.update(
+    {
+        (INF, 142978, "Jame"): (
+            "包刚下，我们四个人都标在 B 点，几乎同一刻我的画面白了一下。接下来几秒，我能默认队友看到的和我一样吗？",
+            "同区四人，同一颗闪，受影响程度不同",
+            "四个人在同一个地名里，听起来互相都能照应。可同一区域不等于同一个画面。我先想弄清谁现在看得清，谁能替我盯住我看不到的方向。",
+            "记录显示，下包提示和 6 条受闪记录落在同一个 tick（142978），其中己方四条的记录时长约为 xiELO 3.42 秒、Jame 0.98 秒、zweih 0.94 秒、slaxejezzz 0.79 秒。同一 tick 排不出先后，不能说谁因为这颗闪做了什么。之后 Jame 前 3 秒在 B 点，第 4 秒起在香蕉道，zweih 第 5 秒起在香蕉道，xiELO 和 slaxejezzz 六秒都在 B 点。可能的解释是两人回香蕉道接正面。替代解释是这本来就是下包后的站位分工。没有语音，现有数据证明不了哪一种。",
+            "按 3D 近似，这一刻 xiELO 的中心视线被烟遮住，Jame 的中心视线基本不受烟影响。两个人站在同一个地名里，画面可以完全不同。这是用碰撞网格和烟雾模型估的，不是逐像素还原。",
+        ),
+        (INF, 142978, "xiELO"): (
+            "换到同一时刻的 xiELO。包刚下，我的画面正受闪光影响。此刻我能替队友确认什么，又有什么是我确认不了的？",
+            "同一时刻换人，受影响最重的一个",
+            "我离队友很近，但这一两秒我给不出新的画面信息。我要先让队友知道我现在看不清，别把我的位置当成这个方向有人在看。",
+            "记录显示，xiELO 这条受闪记录约 3.42 秒，是己方四人里最长的，起点与下包提示同 tick。按 3D 近似，暂停前 1 秒到暂停后 1 秒，他的中心视线都被烟遮住，到第 2 秒中心方向才基本不受影响。之后六个整秒采样他都在 B 点，首尾相差约 91 个单位。可能的解释是他在等画面恢复。替代解释是他的任务就是守包点。数据里没有他的语音，也看不到他实际看见了什么。",
+            "把闪和烟分开看。受闪记录是录像里的事件，烟雾遮挡是 3D 近似。两个都只说明画面受影响，不说明他知不知道队友的情况。",
+        ),
+    }
+)
+
+# Two or three credible choices for the first curated scenes. Each is
+# (label, holds when, cost, missing information, sign that would flip it).
+OPTIONS = {
+    (INF, 83545, "Jame"): [
+        (
+            "留在 A，等香蕉道的下一条消息",
+            "香蕉道还有队友，而且他现在给得出新的消息。",
+            "如果他这几秒看不清，我等到的只是几秒前的旧情况。",
+            "他此刻的画面清不清楚，有没有开口。",
+            "几秒过去没有新消息，或者 B 方向出现新的公开提示。",
+        ),
+        (
+            "先问一句，再决定走不走",
+            "队里有人能马上回答香蕉道那边是否还看得住。",
+            "多花一两秒，位置上不占便宜。",
+            "对方在香蕉道还剩几个人，消息有多新。",
+            "回答是看不清，或者没人回答。",
+        ),
+        (
+            "现在就往 B 方向靠",
+            "我判断香蕉道那一路已经接不上，需要人补过去。",
+            "zweih 刚去大坑，我一走，A 点附近就更空。",
+            "对方的重心到底在哪一侧。",
+            "A 一侧出现新的接触，或者香蕉道队友报平安。",
+        ),
+    ],
+    (INF, 142978, "Jame"): [
+        (
+            "默认队友都看得清，按原站位守",
+            "这颗闪对几个人的影响都很短。",
+            "只要有一个人其实还没恢复，他负责的方向就没人在看。",
+            "每个队友各自受影响多久。",
+            "有人报自己看不清，或者某个方向迟迟没有消息。",
+        ),
+        (
+            "先报自己的状态，再问谁看得清",
+            "队友能在一两秒内回答。",
+            "下包后的头几秒花在沟通上。",
+            "谁的画面已经恢复，谁眼前还有烟。",
+            "所有人都报清楚了，就回到原站位。",
+        ),
+        (
+            "往香蕉道方向补一步，自己去看",
+            "我的画面恢复得快，而且正面需要有人接。",
+            "离开包点，包点附近少一个人。",
+            "对方会从哪一侧回防。",
+            "包点一侧先出现接触。",
+        ),
+    ],
+    (INF, 142978, "xiELO"): [
+        (
+            "原地不动，等画面恢复",
+            "身边的队友看得清，能先替我盯着。",
+            "这一两秒我提供不了新信息。",
+            "队友是不是也受了影响。",
+            "队友也报看不清。",
+        ),
+        (
+            "先告诉队友我看不清",
+            "队友正把我的位置当成这个方向有人在看。",
+            "占用一句语音的时间。",
+            "队友原本指望我看哪个方向。",
+            "画面恢复后马上更新一句。",
+        ),
+        (
+            "换到有掩体的位置再说",
+            "附近有不用穿过开阔地就能到的掩体。",
+            "看不清的时候移动，容易走进别人的枪线。",
+            "对方离我多远。",
+            "听到近处的脚步或枪声。",
+        ),
+    ],
+}
+
 for _key, _lesson in NEW.items():
     FOCUS[_key] = (_lesson[0], _lesson[3])
     LESSONS[_key] = _lesson[1:]
@@ -926,7 +1020,7 @@ def guide(deck):
     return result
 
 
-def build_game(idx, match, rows, points, digest, table):
+def build_game(idx, match, rows, points, digest, table, effects=None, viewer=None):
     title, slug = MATCHES.get(digest, (f"本地比赛 {idx + 1}", ""))
     map_id = match.get("map") or "?"
     game = {
@@ -958,12 +1052,24 @@ def build_game(idx, match, rows, points, digest, table):
                 continue
             key = (title, pt["tick"], names[pid])
             prompt["ask"], note = FOCUS.get(key, (prompt["ask"], ""))
+            if key in OPTIONS:
+                prompt["options"] = [
+                    dict(zip(("label", "when", "cost", "missing", "flip"), option))
+                    for option in OPTIONS[key]
+                ]
+            if effects is not None:
+                # Prompt side: own radar only. Review side: built separately, shown after the answer.
+                chart = pov.prompt_map(effects, pt, pid, names)
+                if chart:
+                    prompt["map"] = chart
             published = {d: list(v) for d, v in public.items()}
             for event in prompt["events"]:
                 if event[1] == "对方少一人" and published.get(event[0]):
                     event[1] = published[event[0]].pop(0) + " 参与交锋，对方少一人"
             detail = debrief(pt, pid, names, map_id, table, match, rnd)
             detail["pattern"] = candidates[pt["start"]] if pt["side"] == "T" else ""
+            if effects is not None:
+                detail["pov"] = pov.review_pov(effects, pt, pid, names)
             lesson = LESSONS.get(key)
             if lesson:
                 detail["label"], detail["thought"], detail["interpret"], detail["ifsmoke"] = lesson
@@ -977,9 +1083,112 @@ def build_game(idx, match, rows, points, digest, table):
                     review=detail,
                     after=after,
                     summary=summary,
+                    **(
+                        {"viewer": pov.viewer_link(viewer, pt["tick"], names[pid])}
+                        if viewer and map_id == "de_inferno"
+                        else {}
+                    ),
                 )
             )
     return game, cards
+
+
+def _after_path(card):
+    return sum(step[2] for step in card["after"])
+
+
+def _stayed(card):
+    return bool(card["after"]) and all(step[1] == card["place"] for step in card["after"])
+
+
+def _mate_places(card):
+    return Counter(place.split(" → ")[-1] for _name, place in card["mates"])
+
+
+def similar(mine, pro):
+    """How alike two pause moments are, using only what both prompts already show."""
+    same, differ = [], []
+
+    def mark(ok, yes, no):
+        (same if ok else differ).append(yes if ok else no)
+        return ok
+
+    score = 0.0
+    score += 3 * mark(mine["place"] == pro["place"], "所在区域相同 · " + mine["place"], f"区域不同 · 你在{mine['place']}，他在{pro['place']}")
+    score += 2 * mark(mine["pop"] == pro["pop"], f"人数相同 · {mine['pop'][0]} 对 {mine['pop'][1]}", f"人数不同 · 你 {mine['pop'][0]} 对 {mine['pop'][1]}，他 {pro['pop'][0]} 对 {pro['pop'][1]}")
+    gap = abs(mine["sec"] - pro["sec"])
+    score += 1 * mark(gap <= 15, "回合时间相近", f"回合时间差约 {round(gap)} 秒")
+    shared = sum((_mate_places(mine) & _mate_places(pro)).values())
+    if shared:
+        same.append(f"有 {shared} 名队友的区域对得上")
+        score += shared
+    elif mine["mates"] or pro["mates"]:
+        differ.append("队友分布不同")
+    if (mine["hp"] <= 40) != (pro["hp"] <= 40):
+        differ.append(f"血量差别大 · 你 {mine['hp']}，他 {pro['hp']}")
+    else:
+        score += 0.5
+    return round(score, 1), same, differ
+
+
+def build_compare(deck, top=3):
+    """Pair each of the player's moments with the most similar professional moments.
+
+    Same map, same side and same trigger are required. Nothing here ranks a choice as right or wrong.
+    """
+    mine_games = {i for i, g in enumerate(deck["games"]) if g.get("mine")}
+    pros = defaultdict(list)
+    for index, card in enumerate(deck["cards"]):
+        if card["g"] not in mine_games:
+            pros[(deck["games"][card["g"]]["map"], card["side"], card["cue"])].append(index)
+    pairs = {}
+    for index, card in enumerate(deck["cards"]):
+        if card["g"] not in mine_games:
+            continue
+        ranked = []
+        for other in pros[(deck["games"][card["g"]]["map"], card["side"], card["cue"])]:
+            score, same, differ = similar(card, deck["cards"][other])
+            if score >= 3:
+                ranked.append([other, score, same, differ])
+        ranked.sort(key=lambda row: -row[1])
+        pairs[index] = ranked[:top]
+    return pairs
+
+
+def build_profile(deck, pairs):
+    """Per player and trigger: what the player did next, beside the matched professional moments.
+
+    Small samples. These are descriptions of the reviewed demos, not professional norms.
+    """
+
+    def describe(cards):
+        if not cards:
+            return None
+        paths = sorted(_after_path(c) for c in cards if c["after"])
+        blind = [c["review"]["pov"]["self"]["blind"] for c in cards if c["review"].get("pov")]
+        known = [b for b in blind if b != "nodata"]
+        return {
+            "n": len(cards),
+            "stay": sum(_stayed(c) for c in cards),
+            "path": paths[len(paths) // 2] if paths else None,
+            "withMate": sum(any(p.split(" → ")[-1] == c["place"] for _n, p in c["mates"]) for c in cards),
+            "blind": sum(isinstance(b, dict) and "remain" in b for b in known) if known else None,
+            "blindKnown": len(known),
+        }
+
+    groups = defaultdict(lambda: ([], set()))
+    for index, matches in pairs.items():
+        card = deck["cards"][index]
+        mine, pro = groups[(card["name"], deck["games"][card["g"]]["map"], card["side"], card["cue"])]
+        mine.append(card)
+        pro.update(row[0] for row in matches)
+    return [
+        {
+            "name": name, "map": map_name, "side": side, "cue": cue,
+            "mine": describe(mine), "pro": describe([deck["cards"][i] for i in sorted(pro)]),
+        }
+        for (name, map_name, side, cue), (mine, pro) in sorted(groups.items())
+    ]
 
 
 def render(deck):
@@ -993,8 +1202,29 @@ def main():
     parser = argparse.ArgumentParser(description="RoundMind · 战术与选手视角复盘")
     parser.add_argument("demos", nargs="*", type=Path)
     parser.add_argument("-o", "--output", type=Path)
+    parser.add_argument(
+        "--mine",
+        action="append",
+        default=[],
+        type=Path,
+        metavar="我的.dem",
+        help="玩家自己的录像。其余录像作为职业参照，报告会把每个暂停时刻配上最相似的职业局面",
+    )
+    parser.add_argument("--player", help="只保留我的录像里名字包含这段文字的选手")
+    parser.add_argument(
+        "--no-pov", action="store_true", help="跳过个人视角影响（受闪记录与烟雾遮挡估算）"
+    )
+    parser.add_argument(
+        "--viewer",
+        action="append",
+        default=[],
+        metavar="SHA256前缀=录像名",
+        help="答后给这场 Inferno 加 3D 查看器入口，录像名对应 RoundMind-Inferno/assets/replays/<录像名>.json.gz",
+    )
     args = parser.parse_args()
-    use_picker = not args.demos
+    use_picker = not args.demos and not args.mine
+    own_files = {path.resolve() for path in args.mine}
+    args.demos = [*args.demos, *args.mine]
     if use_picker:
         from tkinter import Tk, filedialog
 
@@ -1035,6 +1265,13 @@ def main():
         seen.add(digest)
         match = parse_demo(path)
         points = list(checkpoints(match))
+        effects = None
+        if not args.no_pov:
+            print("  正在核对受闪记录与烟雾遮挡", flush=True)
+            effects = pov.collect(path, match, points)
+            if effects["reason"]:
+                print("  " + effects["reason"], flush=True)
+        slug = next((v.split("=", 1)[1] for v in args.viewer if digest.startswith(v.split("=", 1)[0])), None)
         game, cards = build_game(
             len(deck["games"]),
             match,
@@ -1042,12 +1279,24 @@ def main():
             points,
             digest,
             context_samples(path, match, points),
+            effects,
+            slug,
         )
+        if path.resolve() in own_files:
+            game["mine"] = True
+            game["title"] = "我的比赛 · " + path.stem if not game["url"] else game["title"]
+            if args.player:
+                cards = [c for c in cards if args.player.casefold() in c["name"].casefold()]
         deck["games"].append(game)
         deck["cards"].extend(cards)
         print(f"{game['map']} · {game['rounds']} 回合 · {len(cards)} 个选手视角")
     if not deck["cards"]:
         sys.exit("未取得可用的选手视角，请检查录像是否包含完整的 5v5 回合及玩家采样。")
+    if own_files:
+        deck["compare"] = build_compare(deck)
+        deck["profile"] = build_profile(deck, deck["compare"])
+        paired = sum(1 for rows in deck["compare"].values() if rows)
+        print(f"对比 · 我的 {len(deck['compare'])} 个时刻，其中 {paired} 个找到相似的职业局面")
     if not use_picker and dest.exists():
         parser.error("该文件已存在，请用 -o 指定新的文件名")
     doc = render(deck)
@@ -1056,352 +1305,7 @@ def main():
     print("已保存", dest.resolve())
 
 
-TEMPLATE = r"""<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RoundMind · CS2 职业战术与决策</title>
-<style>
-:root{color-scheme:dark;--base:#0b1016;--card:#141c25;--stroke:#2a3743;--text:#edf4f7;--dim:#a2b2c1;--mint:#76efd1;--gold:#ffd082;--ink:#0b3029;--mono:ui-monospace,Consolas,"SFMono-Regular",monospace}
-*{box-sizing:border-box}body{margin:0;background:var(--base);color:var(--text);font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
-button,select,textarea{color:inherit;font:inherit;border:1px solid var(--stroke);border-radius:8px;background:#101720}
-button,select{min-height:39px;cursor:pointer;padding:7px 14px}button{font-weight:550}button:hover:not(:disabled),select:hover{background:#213039;border-color:#50716c}
-[hidden]{display:none!important}button:disabled{opacity:.42;cursor:default}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}svg{display:block;flex:none}h1,h2,h3,p{margin:0}
-.wrap{width:min(1120px,93%);margin-inline:auto}.row{display:flex;align-items:center;gap:12px}.apart{justify-content:space-between}.flow{flex-wrap:wrap}
-header{border-bottom:1px solid var(--stroke);background:#0e151d}.brand{font-size:20px;font-weight:750;letter-spacing:-.8px}.header{min-height:66px}
-.desc{font-size:14px;color:var(--dim);padding-left:16px;border-left:1px solid var(--stroke);font-weight:500;letter-spacing:.04em}
-.indicator,.muted,footer,small{font-size:13px;color:var(--dim)}.indicator{display:flex;align-items:center;gap:9px}.indicator:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px #19322e}
-nav{padding-top:22px}.tabs{background:#141e28;border:1px solid var(--stroke);border-radius:10px;padding:3px;gap:3px}.tabs button{background:transparent;color:var(--dim);border:0;min-height:33px;padding:5px 16px}.tabs [aria-pressed=true],.tabs [aria-pressed=true]:hover:not(:disabled){background:#213c39;color:var(--mint)}
-#pager{gap:8px}#count{font:14px var(--mono);color:var(--dim);margin-right:6px}#filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-top:14px}select{width:100%;min-width:0;text-overflow:ellipsis}
-.match{padding:26px 0 18px}.title{font-size:clamp(21px,2.3vw,28px);font-weight:680;letter-spacing:-.03em;line-height:1.3}.map{color:var(--mint);background:#16332e;padding:4px 10px;border-radius:5px;font:600 14px var(--mono)}
-#clock{font:13px var(--mono);color:var(--dim);text-align:right}.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
-.panel{border-radius:16px;background:var(--card);border:1px solid var(--stroke);padding:24px}.kicker{font-size:13px;letter-spacing:.04em;color:var(--mint);font-weight:620}
-#name{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.35}#side{font-weight:700;font-family:var(--mono);color:var(--mint)}.who{margin:6px 0;gap:10px}
-#score{display:flex;gap:14px;align-items:center;text-align:center;flex:none}#score b{display:block;font:650 32px/1.2 var(--mono)}#score small{font-size:12px}#ours{color:var(--mint)}#theirs{color:var(--gold)}#score em{font:13px var(--mono);color:var(--dim)}
-h3{font-weight:600;line-height:1.4;font-size:15px;margin-bottom:13px}.segment{border-top:1px solid var(--stroke);padding-top:20px;margin-top:20px}
-#trail{display:flex;gap:1px}.point{flex:1;min-width:0;position:relative}.point:before{display:block;content:"";position:absolute;height:2px;top:6px;background:#344956;left:5px;right:-5px}
-.point:after{display:block;content:"";width:8px;height:8px;background:#70899a;border:3px solid var(--card);border-radius:50%;position:absolute;top:0;left:0}
-.point:last-child:before{display:none}.point:last-child:after{background:var(--mint);box-shadow:0 0 0 1px #327669}.point:last-child{color:var(--mint)}.point strong{font-size:15px;font-weight:550;padding:21px 6px 1px 0;display:block}
-.feed,.mate,.motion{display:flex;gap:12px;align-items:baseline}.feed+.feed,.mate+.mate{margin-top:9px}.time{flex:none;color:var(--dim);font:13px var(--mono);min-width:58px}.feed:last-child .time{color:var(--gold)}
-#team{display:grid;grid-template-columns:1fr 1fr;gap:8px}#team .mate{justify-content:space-between;margin:0;gap:8px;padding:6px 10px;background:#101821;border-radius:6px}.mate span:last-child{color:var(--dim);text-align:right}
-#question{background:linear-gradient(135deg,#20252b,#151d26 47%);border-color:#37434a}.pause{color:var(--gold);gap:8px}.pause:before{content:"";height:12px;width:3px;background:var(--gold);box-shadow:5px 0 var(--gold);margin-right:6px}
-#ask{font-size:clamp(19px,1.7vw,23px);line-height:1.5;font-weight:630;margin:13px 0 20px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:20px}
-.answers button{text-align:left;display:flex;align-items:center;gap:10px;padding:12px;font-size:15px}.answers [aria-pressed=true],.answers [aria-pressed=true]:hover:not(:disabled){border-color:var(--mint);color:var(--mint);background:#193631}
-kbd{font:13px var(--mono);border:1px solid #40515c;padding:3px 6px;border-radius:4px;color:var(--dim)}.answers [aria-pressed=true] kbd{color:var(--mint);border-color:#478476}
-textarea{display:block;resize:vertical;width:100%;min-height:82px;padding:10px 12px;margin:8px 0 16px}textarea::placeholder{color:#879ba9}
-button.primary,button.primary:hover:not(:disabled){background:var(--mint);color:var(--ink);font-weight:700;border:none;font-size:15px;min-height:45px}button.primary:hover:not(:disabled){background:#a9ffe8}
-#reveal{width:100%}.fine{font-size:12px;color:var(--dim);margin-top:10px;text-align:center}
-#review h2{font-size:21px;margin:6px 0 10px}#decision{color:var(--dim);white-space:pre-wrap;margin:9px 0}#summary{font-size:16px;line-height:1.7;font-weight:550}
-#note{background:#152f2d;padding:14px 16px;color:#cff7ed;white-space:pre-wrap;border-radius:8px;line-height:1.8;margin-top:16px}
-#future{margin:14px 0 8px}.motion{display:grid;grid-template-columns:37px minmax(72px,1fr) 25% 52px;gap:8px;align-items:center;min-height:30px}.bar{height:5px;border-radius:4px;background:#303f4c}.bar i{display:block;height:100%;border-radius:4px;background:var(--mint)}.dist{font:13px var(--mono);text-align:right}
-.footBtns{margin-top:20px}.footBtns button{flex:1}footer{margin:22px auto 30px;border-top:1px solid var(--stroke);padding-top:16px}a{color:var(--mint);text-underline-offset:4px}#source{flex:none}#empty{margin-top:30px}
-@media(max-width:880px){.main{grid-template-columns:1fr}.wrap{max-width:680px}.panel{padding:20px}.match{padding:20px 0 14px}#clock{text-align:left}.header{min-height:58px}.desc{font-size:13px}#filters{grid-template-columns:1fr 1fr}#games{grid-column:1/-1}.indicator{display:none}}
-@media(max-width:530px){.wrap{width:92%}nav{padding-top:15px;gap:10px!important}.tabs button{padding:5px 10px}.panel{padding:16px;border-radius:12px}#pager{gap:5px}#count{font-size:12px;margin-right:1px}#pager button{padding:6px 9px;font-size:13px;min-height:38px}.header .row{gap:9px}#name{font-size:24px}#score b{font-size:26px}#score{gap:9px}#team .mate{display:block;padding:7px 9px}#team .mate span{display:block;text-align:left}.main{gap:12px}.answers button{padding:11px 9px;font-size:14px;gap:7px}.segment{margin-top:15px;padding-top:15px}.match{gap:8px}.title{font-size:20px}.panel h3{font-size:14px;margin-bottom:10px}#clock{font-size:12px}.point strong{font-size:14px}.feed{gap:7px}.time{min-width:53px;font-size:12px}}
-h1,h2{line-height:1.38}h1{font-size:26px}.intro{margin:22px 0 20px}.intro p{margin-top:5px}
-#stats{font:13px var(--mono);color:var(--mint)}
-.bookgrid{display:grid;grid-template-columns:minmax(275px,1fr) minmax(0,2.15fr);gap:22px;align-items:start}
-#cats{gap:6px;margin:0 0 10px}#cats button,#conditions button{font-size:13px;padding:5px 10px;min-height:34px}
-#topics{display:grid;gap:5px;max-height:536px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#334a55 transparent;padding-right:6px}
-#topics button{width:100%;display:flex;align-items:center;text-align:left;gap:12px;font-weight:500;min-height:44px}
-#topics button small{margin-left:auto;font:12px var(--mono);color:#9aabb9}
-#topics b{font:12px var(--mono);opacity:.7}
-#book [aria-pressed=true],.switcher [aria-pressed=true]{color:var(--mint);background:#17342f;border-color:#357562}
-#topics [aria-pressed=true] small{color:#8edac5}#term{font-size:30px;letter-spacing:-.03em}#english{font:15px var(--mono);color:var(--dim)}
-#book article{border-top:2px solid #54c6aa;padding:28px}.casehead{margin:23px 0 13px}#caseMeta{margin:6px 0 0;font-size:18px}#meaning{font-size:17px;margin:15px 0 12px;line-height:1.85}
-#limit{border-left:3px solid var(--gold);padding:5px 16px;color:#ecd5ab;background:#242328;line-height:1.85}
-#stages{margin:8px 0 18px}.stage{display:grid;grid-template-columns:132px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--stroke);align-items:baseline}
-.stage span:first-child{color:var(--mint);font:13px var(--mono)}#example p,#noCase,.bookfoot{margin-top:18px}#example p{font-size:12px}.bookfoot{margin-bottom:24px}
-.switcher{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px}.switcher button{min-height:34px;font-size:13px;padding:6px 10px}
-#condition{margin-bottom:14px}#detail{line-height:1.8}#detail h3{font-size:17px;color:var(--mint);margin:12px 0 8px}
-#detail p{margin:10px 0}#detail .thought{background:#17312f;padding:12px 15px;border-radius:9px}
-#detail summary,#review details>summary{cursor:pointer;color:var(--mint);padding:10px 0;font-size:14px}
-#detail details,#movement{margin:12px 0;border-top:1px solid var(--stroke)}
-#detail .step{border-bottom:1px solid var(--stroke);padding:8px 0;display:grid;grid-template-columns:72px 1fr;gap:5px}
-#detail table{width:100%;font-size:12px;border-collapse:collapse;table-layout:fixed}#detail td,#detail th{border-bottom:1px solid var(--stroke);padding:8px 3px;text-align:left;vertical-align:middle}
-#detail th{color:var(--dim);font-weight:500}#detail tr:nth-child(2){color:var(--mint)}
-#detail .signal{color:var(--gold)}#review{scroll-margin-top:16px}.pastSide{color:#c2d1d9}
-@media(max-width:880px){.bookgrid{grid-template-columns:1fr;gap:14px}#topics{display:flex;gap:7px;overflow-x:auto;padding:0 0 6px}#topics button{flex:none;width:auto;min-height:38px;padding:6px 12px}#topics button small{display:none}#book article{padding:19px}.intro{margin:18px 0 14px}.intro h1{font-size:23px}#term{font-size:24px}#meaning{font-size:15px}#cats{gap:5px}#cats button{padding:5px 9px}.stage{grid-template-columns:1fr;gap:5px}#example p{margin-top:10px}#caseMeta{font-size:16px}#clock{font-size:12px}.main{gap:12px}#book .casehead{margin-top:15px}#detail table{font-size:11px}}
-@media(max-width:450px){.main,.bookgrid,.panel,aside{min-width:0}#pager{width:100%;justify-content:flex-end}.tabs{width:100%}.tabs button{flex:1}#num{display:none}#score{gap:5px}.who{gap:6px}#openCase{width:100%}}
-
-</style>
-</head>
-<body>
-<header><div class="wrap row apart header"><div class="row"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="#76efd1" stroke-width="3.5" aria-hidden="true"><path d="M28.5 12a13 13 0 1 0-3.7 13.45"/><path d="M22.7 14a7 7 0 1 0-2 7.1M16 16h13"/></svg><span class="brand">RoundMind</span><span class="desc">职业战术与决策</span></div><div class="indicator">先判断，再看后续</div></div></header>
-<main class="wrap">
-<p id="empty" hidden>暂无可用片段，请检查录像采样。</p>
-<div id="app" hidden>
-<nav class="row flow apart" aria-label="选择复盘片段">
-<div class="row tabs"><button id="library">战术库</button><button id="featured">精选</button><button id="all">全部</button></div>
-<div class="row" id="pager"><span id="count" aria-live="polite"></span><button id="prev">上一题</button><button id="next">下一题</button></div>
-</nav>
-<section id="book" hidden>
- <div class="row apart flow intro"><div><h1>职业战术怎么读</h1><p class="muted">先分清人员、路线和时间，再讨论选手的选择。一个回合可以同时符合好几种战术。</p></div><span id="stats"></span></div>
- <div class="bookgrid">
-  <aside><div class="row flow" id="cats"></div><div id="topics"></div></aside>
-  <article class="panel" aria-live="polite">
-   <div class="row apart flow"><div class="row flow"><span class="map" id="group"></span><h2 id="term"></h2><span id="english"></span></div><span class="time" id="num"></span></div>
-   <p id="meaning"></p><p id="limit"></p>
-   <div id="example">
-     <div class="row apart flow casehead"><div><div class="kicker" id="caseTitle"></div><h3 id="caseMeta"></h3></div><a id="sourceMatch" target="_blank" rel="noopener noreferrer">比赛记录 ↗</a></div>
-     <div id="stages"></div>
-     <div class="row flow"><button id="openCase" class="primary"></button><button id="contrast"></button></div>
-     <p class="muted">时间从回合解冻开始计算。这里只给出一方的路线，区域变化不代表选手亲眼所见。</p>
-   </div>
-   <div id="noCase" class="muted">本组录像未收录可核对的对应案例。可切到其他战术继续对照。</div>
-  </article>
- </div>
- <p class="bookfoot muted">按局面识别战术，不为选手虚构指挥语音。进「精选」可以跳过战术说明，先独立判断，再看整局变化。</p>
-</section>
-
-<div id="exercise" hidden>
-<div id="filters" hidden><select id="games" aria-label="比赛"></select><select id="rounds" aria-label="回合"></select><select id="players" aria-label="选手"></select></div>
-<div class="row apart flow match"><div class="row flow"><span class="map" id="map"></span><h1 class="title" id="title"></h1></div><div id="clock"></div></div>
-<div class="main">
-<section class="panel" aria-label="当时的信息">
-<div class="row apart"><div><div class="kicker">你的视角</div><div class="row who flow"><h2 id="name"></h2><span id="side"></span></div><div class="muted" id="state"></div></div>
-<div id="score"><div><b id="ours"></b><small>己方存活</small></div><em>vs</em><div><b id="theirs"></b><small>对方存活</small></div></div></div>
-<div class="segment"><h3>你刚才所在的区域</h3><div id="trail"></div><p id="moving" class="muted" style="margin-top:10px"></p></div>
-<div class="segment"><h3>在场队友 · 箭头表示近 3 秒的区域变化</h3><div id="team"></div></div>
-<div class="segment"><h3>最近的公开信息</h3><div id="events"></div></div>
-</section>
-<section class="panel" id="question">
-<div class="row kicker pause" id="cue"></div><h2 id="ask"></h2>
-<div class="switcher" id="conditions"><button aria-pressed="true">原情境</button><button aria-pressed="false">假如烟挡住视野</button><button aria-pressed="false">假如队友晚到</button></div>
-<p id="condition" class="muted"></p><div class="answers" id="answers" role="group" aria-label="你会怎么做"></div>
-<label for="why">我在想什么？还有什么不确定？ <small>选填</small></label>
-<textarea id="why" rows="2" maxlength="600" placeholder="我会先……因为……如果……我就改变判断。"></textarea>
-<button class="primary" id="reveal" disabled>对照选手接下来的行动</button>
-<p class="fine">先选一个行动。可用数字键 1–4 选择，回车查看。</p>
-</section>
-<section class="panel" id="review" tabindex="-1" hidden>
-<div class="kicker">回到录像</div><h2>选手接下来做了什么？</h2><p id="decision"></p>
-<div id="detail"></div><details id="movement"><summary>本人后续移动与逐秒数据</summary><p id="summary"></p><div id="future"></div><p class="muted" id="measure">每行显示这一秒的水平净位移（游戏单位），折返可能抵消。</p>
-<p id="note"></p></details><p id="reflection" style="margin-top:14px"></p><p class="muted" style="margin-top:12px">行动可以核对，动机仍需本人确认。不同选择不计对错。</p>
-<div class="row footBtns"><button id="retry">重新判断</button><button class="primary" id="advance">下一题</button></div>
-</section>
-</div>
-<footer class="row apart flow"><div>作答前只显示本人、己方位置和公开播报。作答后才看队伍走势与录像标记。没有队内语音，无法确认真实意图。<br>区域为录像中的近似地名。笔记仅用于本题，切换或重做时清空。</div><a id="source" hidden rel="noopener noreferrer" target="_blank">比赛来源 ↗</a></footer>
-</div>
-</div>
-</main>
-<script type="application/json" id="deck">__DECK_JSON__</script>
-<script>
-'use strict';
-const $=id=>document.getElementById(id);
-const {games,cards,guide}=JSON.parse($('deck').textContent);
-const choices=['继续走','停一下','改变路线','还需信息'];
-const featured=cards.filter(c=>c.note&&c.note.trim()).sort((a,b)=>a.order-b.order);
-let mode=featured.length?'featured':'all',list=[],index=0,picked=-1;
-function text(id,value){$(id).textContent=value??'—'}
-function add(parent,tag,cls,content){
- const el=document.createElement(tag);el.className=cls;
- if(content!=null)el.textContent=String(content);
- parent.append(el);return el;
-}
-function pressed(el,on){el.setAttribute('aria-pressed',String(on))}
-function ago(n){return Number(n)===0?'此刻':Math.abs(Number(n))+' 秒前'}
-function choose(i){
- if($('question').hidden)return;
- picked=i;Array.from($('answers').children).forEach((b,k)=>pressed(b,k===i));
- $('reveal').disabled=false;
-}
-choices.forEach((label,i)=>{
- const btn=add($('answers'),'button','');add(btn,'kbd','',i+1);add(btn,'span','',label);btn.onclick=()=>choose(i);
-});
-let entry=0,variant=0,category='全部';
-const conditionTitles=['原情境','假如烟挡住视野','假如队友晚到'];
-function setupBook(){
- $('library').onclick=()=>setMode('book');
- for(const lab of ['全部',...new Set(guide.map(x=>x[0]))]){
-   const b=add($('cats'),'button','',lab);
-   b.onclick=()=>{category=lab;showEntry(lab==='全部'?0:guide.findIndex(x=>x[0]===lab))};
- }
- Array.from($('conditions').children).forEach((el,i)=>el.onclick=()=>vary(i));
- text('stats',guide.length+' 种战术与阵型 · '+games.reduce((n,g)=>n+g.rounds,0)+' 回合 · '+cards.length+' 个视角');
-}
-function showEntry(i){
- entry=i;
- const [f,label,en,read,boundary,k,steps]=guide[i];
- if(category!=='全部'&&category!==f)category='全部';
- Array.from($('cats').children).forEach(b=>pressed(b,category===b.textContent));
- $('topics').replaceChildren();
- guide.forEach(([family,term,english],j)=>{
-  if(category!=='全部'&&category!==family)return;
-  let b=add($('topics'),'button','');add(b,'b','',String(j+1).padStart(2,'0'));add(b,'span','',term);add(b,'small','',english);pressed(b,j===i);
-  b.onclick=()=>showEntry(j);
- });
- const active=$('topics').querySelector('[aria-pressed=true]');
- if(active){
-  const p=$('topics'),ar=active.getBoundingClientRect(),pr=p.getBoundingClientRect();
-  if(ar.right>pr.right||ar.left<pr.left)p.scrollLeft+=ar.left-pr.left;
-  if(ar.bottom>pr.bottom||ar.top<pr.top)p.scrollTop+=ar.top-pr.top-pr.height/3;
- }
- text('term',label);text('english',en);text('group',f);text('meaning',read);text('limit',boundary);
- text('num',String(i+1).padStart(2,'0')+' / '+guide.length);
- $('example').hidden=k==null;$('noCase').hidden=k!=null;
- if(k==null)return;
- const c=cards[k],g=games[c.g];
- text('caseTitle',(i===7?'容易误判的例子':'职业回合')+'  ·  '+g.map+'  /  第 '+c.r+' 回合');
- const pro=g.title==='B8 × Vitality'?(c.r<=12?(c.side==='T'?'B8':'Vitality'):(c.side==='T'?'Vitality':'B8')):g.title==='9z × PARIVISION'?(c.r<=12?(c.side==='T'?'9z':'PARIVISION'):(c.side==='T'?'PARIVISION':'9z')):c.name;
- text('caseMeta',g.title+'  ·  '+pro+'（'+c.side+'）');
- $('sourceMatch').hidden=!g.url||!g.url.startsWith('https://');if(!$('sourceMatch').hidden)$('sourceMatch').href=g.url;
- $('stages').replaceChildren();
- for(const [s,t]of steps){const e=add($('stages'),'div','stage');add(e,'span','',s);add(e,'span','',t)}
- text('openCase','换到 '+c.name+' 的视角  →');
- $('openCase').onclick=()=>{
-   mode='case';$('book').hidden=true;$('exercise').hidden=false;$('filters').hidden=true;$('pager').hidden=true;
-   list=[c];index=0;render();window.scrollTo(0,0);
- };
- const pair=[1,0,0,6,0,2,7,6,1,1,11,10,13,12][i];
- text('contrast','对照看 · '+guide[pair][1]);$('contrast').onclick=()=>showEntry(pair);
-}
-function vary(i){
- variant=i;picked=-1;$('reveal').disabled=true;
- Array.from($('conditions').children).forEach((b,j)=>pressed(b,i===j));
- for(const b of $('answers').children)pressed(b,false);
- const c=list[index],a=c.mates[0];
- $('conditions').children[2].disabled=!a;
- text('condition',i===0?'只用左侧或上方已经出现的线索作答。':i===1?'假设你原来能看见的区域突然被烟挡住。上一条消息还可靠吗？这是练习条件，未断言录像中发生过。':'假设 '+(a?a[0]:'队友')+' 比原来晚 3 秒到位。你刚才的判断有哪些要改？');
-}
-function resetExercise(){
- $('detail').replaceChildren();$('movement').open=false;vary(0);
-}
-function showAnalysis(c){
- const d=c.review,host=$('detail');
- host.replaceChildren();
- const line=(s,k='')=>add(host,'p',k,s),sub=s=>add(host,'h3','',s);
- if(variant)line('你选了“'+conditionTitles[variant]+'”这个假设。下方只展示原录像，不能拿实际结果判断假设下的选择。','signal');
- sub(d.label);
- if(d.thought)line('模拟思路 · '+d.thought,'thought');
- line(d.interpret);
- const ct=add(host,'div','switcher'),box=add(host,'div','');
- const write=(s,k='')=>add(box,'p',k,s);
- const tabs=['回合节奏','队友接应','烟雾影响'];
- function show(k){
-   box.replaceChildren();Array.from(ct.children).forEach((b,j)=>pressed(b,k===j));
-   if(k===0){
-    if(d.pattern&&!d.thought){write('赛后路线推测 · '+d.pattern,'thought');write('每 0.25 秒抽样，双路相隔 4 秒以内标为候选。这是本工具的筛选条件，不能证明原计划。','muted');}
-    write('只看己方 · 从解冻开始计时。人数按当时的区域采样汇总。','muted');
-    for(const [sec,places] of [...d.history,...d.tail]){
-     let e=add(box,'div','step');add(e,'span','time',sec+' 秒');add(e,'span',sec===c.sec?'signal':'',Object.entries(places).map(([a,b])=>a+' × '+b).join(' · ')||'无在场采样');
-    }
-    write('黄色行是暂停点。后续为赛后回看，未用来生成当时的问题。','muted');
-   }else if(k===1){
-    write(d.relation);
-    const ta=add(box,'table','');
-    for (const [ix,row] of [['选手','−3 秒','此刻','+3 秒','+6 秒'],...d.team].entries()){
-     let tr=add(ta,'tr','');for(const value of row)add(tr,ix===0?'th':'td','',value??'—');
-    }
-    write('横线表示没有在场区域样本。','muted');
-    write('交叉观察能否成立？','signal');
-    if(!d.marks) write('这段缺少可核对的观察标记。');
-    else if(!d.marks.length)write('在暂停点前后各最多 6 秒内，未采到你与队友共同标记同一对手的记录。漏采和错时都有可能。');
-    else for (const [who,b,e,count] of d.marks){
-      const at=x=>x===0?'暂停时':(x<0?'暂停前 ':'暂停后 ')+Math.abs(x)+' 秒';
-      write(who+' 与你在'+at(b)+(b===e?'':'至'+at(e))+'之间有 '+count+' 个共同标记采样。');
-    }
-    write('每 0.125 秒抽样。共同标记只是一条复核线索，无法证明双方画面都清晰、注意到同一目标或形成有效交叉。','muted');
-   }else{
-    write('回看己方烟雾记录 · 不假设玩家知道全部事件。','signal');
-    if(!d.smoke.length)write('暂停时没有可配对的己方未结束记录。不能由此推断画面清晰。');
-    for(const [n,age,t]of d.smoke)write(n+' · '+age+' 秒前开始（tick '+t+'）。截至暂停点，尚未记录结束。');
-    if(d.unpaired)write('另有 '+d.unpaired+' 条记录缺少关联编号，未判定状态。');
-    write(d.ifsmoke||'假如你和队友的观察被烟隔断，“我没看到”就不能说明那里没有变化。上一条消息多久前得到？还有谁能独立确认？','thought');
-    write('只按暂停前的开始与结束事件核对。未还原烟雾体积和第一人称画面。','muted');
-   }
- }
- tabs.forEach((s,i)=>{const b=add(ct,'button','',s);b.onclick=()=>show(i)});
- show(variant===1?2:variant===2?1:0);
-}
-
-function render(){
- resetExercise();
- const c=list[index],g=games[c.g];
- text('count',(index+1)+' / '+list.length);$('prev').disabled=index===0;$('next').disabled=index===list.length-1;
- text('map',g.map);text('title',g.title);
- text('clock','第 '+c.r+' 回合 · 解冻后 '+Number(c.sec).toFixed(2)+' 秒 · tick '+c.tick);
- text('name',c.name);text('side',c.side);text('state',c.place+'  ·  '+(c.hp??'—')+' HP');
- text('moving',c.move==null?'':'刚才半秒内，你的水平净位移约为 '+c.move+' 个游戏单位。');
- text('ours',c.pop[0]);text('theirs',c.pop[1]);
- for(const id of ['trail','events','team','future','decision','note','summary','reflection'])$(id).replaceChildren();
- for(const [t,p] of c.past){let e=add($('trail'),'div','point');add(e,'strong','',p);add(e,'small','',ago(t))}
- for(const [n,p] of c.mates){let e=add($('team'),'div','mate');add(e,'span','',n);add(e,'span','',p)}
- if(!c.mates.length)text('team',c.pop[0]===1?'只剩你一人':'暂无队友位置');
- for(const [t,v] of c.events){let e=add($('events'),'div','feed');add(e,'span','time',ago(t));add(e,'span','',v)}
- if(!c.events.length)text('events','暂无公开事件');
- text('cue','暂停判断 · '+c.cue);text('ask',c.ask);
- picked=-1;$('why').value='';$('reveal').disabled=true;
- for(const b of $('answers').children)pressed(b,false);
- $('review').hidden=true;$('question').hidden=false;$('source').hidden=true;$('source').removeAttribute('href');
-}
-function options(id,label,items){
- const s=$(id),current=s.value;s.replaceChildren(new Option(label,''));
- for(const [value,name] of items)s.add(new Option(name,String(value)));
- if(items.some(v=>String(v[0])===current))s.value=current;
-}
-function filter(){
- const g=$('games').value;
- let pool=cards.filter(c=>!g||String(c.g)===g);
- options('rounds','全部回合',[...new Set(pool.map(c=>c.r))].sort((a,b)=>a-b).map(r=>[r,'第 '+r+' 回合']));
- const r=$('rounds').value;pool=pool.filter(c=>!r||String(c.r)===r);
- options('players','全部选手',[...new Set(pool.map(c=>c.name))].sort().map(n=>[n,n]));
- const p=$('players').value;list=pool.filter(c=>!p||p===c.name);
- index=0;render();
-}
-function setMode(v){
- $('book').hidden=v!=='book';$('exercise').hidden=v==='book';$('pager').hidden=v==='book';
- pressed($('library'),v==='book');
-
- mode=v;pressed($('all'),v==='all');pressed($('featured'),v==='featured');$('filters').hidden=v!=='all';
- if(mode==='book'){showEntry(entry);return}
- if(mode==='featured'){list=featured;index=0;render()}else filter();
-}
-function move(i){
- if(i<0||i>=list.length)return;
- index=i;render();window.scrollTo(0,0);
-}
-function reveal(){
- if(picked<0||$('question').hidden)return;
- const c=list[index];text('decision','你的选择 · '+choices[picked]+($('why').value.trim()?'\n'+$('why').value.trim():''));
- const prompts=['如果你准备继续走，刚才哪条消息支持这个选择？出现什么变化会让你停下？','你想等的具体消息是什么？如果迟迟没等到，多久后会重新判断？','你打算离开现在的位置，原来的队友分工会怎么变？','把你最需要的信息说成一句能直接问队友的话。'];
- text('reflection',prompts[picked]);
- showAnalysis(c);
- text('summary',c.summary||(c.after.length?'':'没有后续有效采样。'));
- const scale=Math.max(1,...c.after.map(a=>Number(a[2])||0));
- for(const [sec,loc,d] of c.after){
-  const e=add($('future'),'div','motion');
-  add(e,'span','time','+'+sec+'s');add(e,'span','',loc);
-  const bar=add(e,'span','bar');add(bar,'i','').style.width=(100*d/scale)+'%';
-  add(e,'span','dist',d==null?'—':Math.round(d));
- }
- $('measure').hidden=!c.after.length;$('note').hidden=!c.note;text('note',c.note);
- $('question').hidden=true;$('review').hidden=false;
- text('advance',mode==='case'?'返回战术库':index===list.length-1?(list.length===1?'返回本题':'回到第一题'):'下一题');
- try{let u=new URL(games[c.g].url);if(u.protocol==='https:'){$('source').href=u.href;$('source').hidden=false}}catch{}
- $('review').focus({preventScroll:true});$('review').scrollIntoView({block:'start'});
-}
-$('featured').disabled=!featured.length;$('featured').onclick=()=>setMode('featured');$('all').onclick=()=>setMode('all');
-$('games').onchange=()=>{$('rounds').value='';$('players').value='';filter()};
-$('rounds').onchange=()=>{$('players').value='';filter()};$('players').onchange=filter;
-$('prev').onclick=()=>move(index-1);$('next').onclick=()=>move(index+1);$('advance').onclick=()=>{if(mode==='case'){setMode('book');window.scrollTo(0,0)}else move((index+1)%list.length)};
-$('reveal').onclick=reveal;$('retry').onclick=()=>{render();$('answers').firstElementChild.focus()};
-document.addEventListener('keydown',e=>{
- if(mode==='book'||!list.length||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea,select'))return;
- if(/^[1-4]$/.test(e.key)){choose(Number(e.key)-1);if(!$('question').hidden)$('reveal').focus()}
- else if(e.key==='Enter'&&!e.target.closest('button,a'))reveal();
- else if(e.key==='ArrowLeft')move(index-1);else if(e.key==='ArrowRight')move(index+1);
-});
-setupBook();
-if(cards.length){
- $('app').hidden=false;
- options('games','全部比赛',games.map((g,i)=>[i,g.title+' · '+g.map]).filter(([i])=>cards.some(c=>c.g===i)));
- setMode('book');
-}else $('empty').hidden=false;
-</script>
-</body>
-</html>
-"""
+TEMPLATE = Path(__file__).with_name("awareness_template.html").read_text(encoding="utf-8")
 
 if __name__ == "__main__":
     main()
